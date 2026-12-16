@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Threadline Garments · Shop and Staff Console</title>
+<meta name="claude:search" content="Storefront and staff console for a garments business. Shoppers browse shirts, kurtas, trousers, dresses and outerwear with filters, then send an interest enquiry with name and phone. Staff manage products, photos, sizes and prices, and review enquiries. Animated and mobile-friendly, with a sample catalogue.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f3ec;--ink:#1c1a17;--muted:#6d645a;--card:#ffffff;--line:#e6dfd3;--accent:#b4532a;--ok:#2f7d4f;--bad:#b42318;--r:16px;--shadow:0 14px 34px -16px rgba(40,30,20,.28)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;font-size:15px}
+h1,h2,h3{font-family:"Playfair Display",Georgia,serif;margin:0;line-height:1.15}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+.meta{color:var(--muted);font-size:13px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:10px 18px;font-weight:600;background:var(--ink);color:#fff;text-decoration:none;transition:transform .2s ease,box-shadow .2s ease,background .2s ease}
+.btn:hover{transform:translateY(-1px);box-shadow:0 8px 18px -8px rgba(0,0,0,.45)}
+.btn:active{transform:scale(.98)}
+.btn.accent{background:var(--accent)}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.btn.danger{background:var(--bad)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+.btn.sm{padding:6px 12px;font-size:13px}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.field>label,.lbl{font-size:13px;font-weight:600;color:var(--muted)}
+.input{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;width:100%;color:var(--ink);transition:border-color .2s,box-shadow .2s}
+.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px rgba(180,83,42,.15)}
+.input.invalid{border-color:var(--bad)}
+.err{color:var(--bad);font-size:12.5px;min-height:1em}
+.chip{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;background:#efe8dc;color:#4a4339;margin:2px 2px 2px 0}
+.notice{background:#f1f7f5;border:1px solid #cfe2dd;border-radius:12px;padding:12px 14px;font-size:13px;color:#2e4a46;margin:16px 0}
+.notice.warn{background:#fff7e8;border-color:#f1d9a6;color:#6b4a12}
+header.top{position:sticky;top:0;z-index:20;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);background:rgba(247,243,236,.88);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;height:64px}
+.logo{font-family:"Playfair Display",serif;font-size:22px;font-weight:700}
+.logo span{color:var(--accent)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{border:0;background:transparent;padding:8px 14px;border-radius:999px;font-weight:600;color:var(--muted);transition:background .25s,color .25s}
+.tab:hover{color:var(--ink)}
+.tab.on{background:var(--ink);color:#fff}
+.hero{position:relative;overflow:hidden;padding:76px 0 60px;background:linear-gradient(120deg,#f2dcc6,#f7f3ec 40%,#d3e8e3 70%,#f2dcc6);background-size:300% 300%;animation:drift 16s ease infinite}
+@keyframes drift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.blob{position:absolute;border-radius:50%;filter:blur(42px);opacity:.5;animation:float 9s ease-in-out infinite;pointer-events:none}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-22px)}}
+.hero-in{position:relative;animation:fadeUp .9s ease both}
+.hero h1{font-size:clamp(34px,6vw,60px);max-width:15ch;margin:10px 0 14px}
+.hero p{color:var(--muted);max-width:54ch;font-size:17px;margin:0 0 24px}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.filters{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1.5fr;gap:10px;align-items:end;margin:30px 0 16px;background:var(--card);padding:14px;border-radius:var(--r);box-shadow:var(--shadow);border:1px solid var(--line)}
+@media(max-width:900px){.filters{grid-template-columns:1fr 1fr}}
+.filters .field{margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:18px;padding-bottom:70px}
+.card{background:var(--card);border-radius:var(--r);overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column;animation:fadeUp .6s ease both;transition:transform .35s ease,box-shadow .35s ease}
+.card:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.card .img{aspect-ratio:4/5;background:#ece6dc;overflow:hidden;cursor:pointer;position:relative}
+.card .img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s ease}
+.card:hover .img img{transform:scale(1.05)}
+.card .body{padding:14px 14px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card h3{font-size:18px}
+.price{font-weight:700;font-size:17px}
+.card .foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;flex-wrap:wrap}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:56px 0}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+dialog{border:0;border-radius:20px;padding:0;width:min(680px,94vw);max-height:90vh;overflow:auto;box-shadow:0 30px 80px -20px rgba(0,0,0,.45);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(20,16,12,.5);backdrop-filter:blur(3px);animation:fadeIn .25s ease}
+dialog[open]>.sheet{animation:pop .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.sheet{padding:26px;position:relative}
+.x{position:absolute;top:14px;right:14px;border:0;background:#f1ece4;border-radius:50%;width:34px;height:34px;font-size:20px;line-height:1;color:var(--muted);transition:background .2s}
+.x:hover{background:#e6dfd3}
+.gallery{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;border-radius:14px;scrollbar-width:thin}
+.gallery>img{flex:0 0 100%;min-width:0;scroll-snap-align:start;aspect-ratio:4/5;object-fit:cover;border-radius:14px}
+.sizes{display:flex;flex-wrap:wrap;gap:8px}
+.size-pill{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 12px;font-weight:600;font-size:14px}
+.chips-pick{display:flex;flex-wrap:wrap;gap:6px}
+.chips-pick label{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:5px 10px;cursor:pointer;font-size:13px;transition:border-color .2s,background .2s}
+.chips-pick label:hover{border-color:var(--ink)}
+.chips-pick input{accent-color:var(--accent)}
+.imgs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.imgs>div{position:relative}
+.imgs img{width:76px;height:94px;object-fit:cover;border-radius:10px;border:1px solid var(--line);display:block}
+.imgs button{position:absolute;top:-7px;right:-7px;border:0;border-radius:50%;width:22px;height:22px;background:var(--bad);color:#fff;font-size:13px;line-height:1}
+.consent{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin:4px 0 4px}
+.consent input{margin-top:3px;accent-color:var(--accent);width:16px;height:16px;flex:0 0 auto}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,140px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;transition:transform .45s cubic-bezier(.2,.8,.2,1);z-index:60;max-width:92vw;box-shadow:0 12px 30px -10px rgba(0,0,0,.5);font-size:14px}
+.toast.show{transform:translate(-50%,0)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0}
+@media(max-width:620px){.stats{grid-template-columns:1fr}}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;transition:transform .3s ease}
+.stat:hover{transform:translateY(-2px)}
+.stat b{font-size:28px;font-family:"Playfair Display",serif;display:block}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:6px 0 14px}
+.table-wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+tbody tr{transition:background .2s}
+tbody tr:hover{background:#faf6ef}
+.thumb{width:44px;height:55px;object-fit:cover;border-radius:8px;display:block}
+.row-actions{display:flex;gap:6px;flex-wrap:wrap}
+.sel{width:auto;padding:6px 10px;border-radius:10px;font-size:13px}
+.sub{display:flex;gap:6px}
+#staffGate{padding:40px 0;text-align:center;color:var(--muted)}
+#staffGate h2{color:var(--ink);margin-bottom:8px}
+.pill-ok{background:#dcefe5;color:#1f5c3a}
+.pill-off{background:#efe8dc;color:#5a5044}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap bar">
+    <div class="logo">Thread<span>line</span></div>
+    <nav class="tabs" aria-label="Main">
+      <button class="tab on" data-view="shop">Shop</button>
+      <button class="tab" data-view="staff">Staff</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div id="notice" class="wrap notice hidden" role="status"></div>
+
+  <!-- STOREFRONT -->
+  <section id="shop">
+    <div class="hero">
+      <div class="blob" style="width:280px;height:280px;background:#e9b98f;top:-80px;right:6%"></div>
+      <div class="blob" style="width:200px;height:200px;background:#9fd0c7;bottom:-60px;left:3%;animation-delay:-4s"></div>
+      <div class="wrap hero-in">
+        <div class="eyebrow">New season · made to fit</div>
+        <h1>Everyday garments, tailored for you.</h1>
+        <p>Shirts, kurtas, trousers, dresses and outerwear. Found something you like? Tap <b>I'm interested</b> and our team will get back to you.</p>
+        <a href="#catalog" class="btn accent">Browse the collection</a>
+      </div>
+    </div>
+
+    <div class="wrap" id="catalog">
+      <div class="filters" role="search">
+        <div class="field"><label for="fq">Search</label><input class="input" id="fq" type="search" placeholder="Name, style, fabric…"></div>
+        <div class="field"><label for="ftype">Garment type</label><select class="input" id="ftype"></select></div>
+        <div class="field"><label for="fstyle">Style</label><select class="input" id="fstyle"></select></div>
+        <div class="field"><label for="fsize">Size</label><select class="input" id="fsize"></select></div>
+        <div class="field"><label for="fprice">Max price: <span id="fpriceVal"></span></label><input type="range" id="fprice" min="0" step="100"></div>
+      </div>
+      <p class="meta" id="count" aria-live="polite"></p>
+      <div class="grid" id="grid"></div>
+    </div>
+  </section>
+
+  <!-- STAFF -->
+  <section id="staff" class="hidden">
+    <div class="wrap" style="padding-top:28px">
+      <div id="staffGate" class="hidden">
+        <h2>Staff area</h2>
+        <p>This console is for store staff with Editor access. Sign in to Claude with an Editor role for this page to unlock it. Live product and enquiry data cannot be shown without that access.</p>
+      </div>
+
+      <div id="console" class="hidden">
+        <div class="bar" style="height:auto;flex-wrap:wrap;padding-top:6px">
+          <h2 style="font-size:30px">Staff console</h2>
+          <div class="sub" role="tablist">
+            <button class="tab on" data-sub="products">Products</button>
+            <button class="tab" data-sub="enquiries">Enquiries</button>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><span class="meta">Garments in catalogue</span><b id="stTotal">0</b></div>
+          <div class="stat"><span class="meta">Enquiries received</span><b id="stEnq">0</b></div>
+          <div class="stat"><span class="meta">Awaiting follow-up</span><b id="stNew">0</b></div>
+        </div>
+
+        <div id="subProducts">
+          <div class="toolbar">
+            <span class="meta">Changes appear on the shop immediately.</span>
+            <div class="row-actions">
+              <button class="btn ghost sm" id="seedBtn">Load sample data</button>
+              <button class="btn accent sm" id="addBtn">+ Add garment</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Photo</th><th>Garment</th><th>Sizes</th><th>Price</th><th>Status</th><th></th></tr></thead>
+              <tbody id="pRows"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="subEnquiries" class="hidden">
+          <div class="toolbar">
+            <div class="row-actions" style="align-items:center">
+              <label class="meta" for="eStatus">Show:</label>
+              <select class="input sel" id="eStatus">
+                <option value="">All</option><option>New</option><option>Contacted</option><option>Closed</option>
+              </select>
+            </div>
+            <div class="row-actions">
+              <button class="btn ghost sm" id="clearSmp">Remove sample enquiries</button>
+              <button class="btn ghost sm" id="csvBtn">Copy as CSV</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Received</th><th>Name</th><th>Phone</th><th>Garment</th><th>Status</th></tr></thead>
+              <tbody id="eRows"></tbody>
+            </table>
+          </div>
+          <p class="meta" style="margin-top:10px">Enquiries are visible only to staff with Editor access. Visitors cannot read each other's enquiries.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Product detail -->
+<dialog id="dlgProduct" aria-label="Garment details">
+  <div class="sheet" id="dpBody"></div>
+</dialog>
+
+<!-- Interest enquiry -->
+<dialog id="dlgInterest" aria-label="Enquire about this garment">
+  <div class="sheet">
+    <button class="x" data-close aria-label="Close">×</button>
+    <div class="eyebrow">Enquiry</div>
+    <h2 style="font-size:26px;margin:4px 0 4px">I'm interested</h2>
+    <p class="meta" id="iProduct" style="margin:0 0 18px"></p>
+    <form id="iForm" novalidate>
+      <div class="field">
+        <label for="iSize">Size you'd like (optional)</label>
+        <select class="input" id="iSize"></select>
+      </div>
+      <div class="field">
+        <label for="iName">Full name</label>
+        <input class="input" id="iName" autocomplete="name" maxlength="60" placeholder="e.g. Asha Menon" required>
+        <div class="err" id="iNameErr"></div>
+      </div>
+      <div class="field">
+        <label for="iPhone">Mobile number</label>
+        <input class="input" id="iPhone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+91 98765 43210" required>
+        <div class="err" id="iPhoneErr"></div>
+      </div>
+
+      <div class="notice" style="margin:6px 0 14px">
+        <b>Privacy notice.</b> We use your name and phone number only to reply to this enquiry, for example to confirm stock, size or price. Only authorised store staff can see your details. We do not sell or share them with third parties, and we do not use them for marketing unless you separately agree. You can ask us to delete your enquiry by contacting the store.
+      </div>
+
+      <label class="consent" for="iConsent">
+        <input type="checkbox" id="iConsent">
+        <span>I have read this notice and agree that the store may contact me about this enquiry.</span>
+      </label>
+      <div class="err" id="iConsentErr"></div>
+
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap">
+        <button type="button" class="btn ghost" data-close>Cancel</button>
+        <button type="submit" class="btn accent" id="iSubmit">Send my enquiry</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<!-- Add / edit product -->
+<dialog id="dlgEdit" aria-label="Garment form">
+  <div class="sheet">
+    <button class="x" data-close aria-label="Close">×</button>
+    <h2 id="pTitle" style="font-size:26px;margin-bottom:16px">Add garment</h2>
+    <form id="pForm" novalidate>
+      <div class="field"><label for="pName">Name</label><input class="input" id="pName" maxlength="80"><div class="err" id="pNameErr"></div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="field"><label for="pType">Garment type</label><select class="input" id="pType"></select><div class="err" id="pTypeErr"></div></div>
+        <div class="field"><label for="pStyle">Style</label><select class="input" id="pStyle"></select><div class="err" id="pStyleErr"></div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="field"><label for="pPrice">Price (₹)</label><input class="input" id="pPrice" type="number" min="1" max="1000000" step="1"><div class="err" id="pPriceErr"></div></div>
+        <div class="field"><span class="lbl">Visibility</span>
+          <div class="chips-pick">
+            <label><input type="checkbox" id="pActive"> Show in shop</label>
+            <label><input type="checkbox" id="pFeatured"> Featured</label>
+          </div>
+        </div>
+      </div>
+      <div class="field"><span class="lbl">Available sizes</span><div class="chips-pick" id="pSizes"></div><div class="err" id="pSizesErr"></div></div>
+      <div class="field"><label for="pDesc">Description and key details</label><textarea class="input" id="pDesc" rows="4" maxlength="600" placeholder="Fabric, fit, care instructions…"></textarea><div class="err" id="pDescErr"></div></div>
+      <div class="field">
+        <span class="lbl">Photos (up to 3, JPG or PNG)</span>
+        <div class="imgs" id="pImgs"></div>
+        <input class="input" id="pImgFile" type="file" accept="image/*" multiple>
+        <div class="err" id="pImgFileErr"></div>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap">
+        <button type="button" class="btn ghost" data-close>Cancel</button>
+        <button type="submit" class="btn accent" id="pSave">Save garment</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<!-- Confirm -->
+<dialog id="dlgConfirm" aria-label="Confirm">
+  <div class="sheet">
+    <h2 style="font-size:22px;margin-bottom:10px">Are you sure?</h2>
+    <p id="cfText" style="color:var(--muted);margin:0 0 20px"></p>
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <button class="btn ghost" data-close>Cancel</button>
+      <button class="btn danger" id="cfOk">Yes, continue</button>
+    </div>
+  </div>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  /* ---------- constants & helpers ---------- */
+  const TYPES = ["Shirts", "Kurtas", "Trousers", "Dresses", "Outerwear", "Activewear"];
+  const STYLES = ["Casual", "Smart Casual", "Formal", "Ethnic", "Sport"];
+  const SIZES = ["XS", "S", "M", "L", "XL", "XXL", "28", "30", "32", "34", "36"];
+  const STATUSES = ["New", "Contacted", "Closed"];
+  const MAX_IMAGES = 3, MAX_DOC = 240000, MAX_ENQ = 100;
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const safeImg = u => (typeof u === "string" && u.startsWith("data:image/")) ? u : "";
+  const money = n => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(Number(n) || 0);
+  const fmtDate = iso => { try { return new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }); } catch (e) { return ""; } };
+  const uid = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID().replace(/-/g, "").slice(0, 16) : (Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
+  const normPhone = v => "+91" + v.replace(/\D/g, "").slice(-10);
+  const errMsg = e => (e && e.code === "revoked") ? "Live updates have stopped. Refresh the page to reconnect." : (e && e.code === "quota_exceeded") ? "The store is full. Remove unused items and try again." : (e && e.message) || "Something went wrong. Please try again.";
+
+  /* ---------- sample data (drawn as SVG, no remote images) ---------- */
+  const SAMPLE = [
+    { name: "Linen Button-Down Shirt", type: "Shirts", style: "Casual", sizes: ["S", "M", "L", "XL"], price: 1499, color: "#9fb8c9", description: "Breathable 100% linen with a relaxed fit and soft collar. Machine wash cold; line dry." },
+    { name: "Cotton Kurta Set", type: "Kurtas", style: "Ethnic", sizes: ["S", "M", "L", "XL", "XXL"], price: 2299, color: "#d9a46c", description: "Hand-finished cotton kurta with matching pants. Suited to festivals and family functions." },
+    { name: "Slim Chino Trousers", type: "Trousers", style: "Smart Casual", sizes: ["28", "30", "32", "34", "36"], price: 1799, color: "#b9a68a", description: "Stretch-cotton chinos with a tapered leg and a comfortable waistband." },
+    { name: "Floral Summer Dress", type: "Dresses", style: "Casual", sizes: ["XS", "S", "M", "L"], price: 1899, color: "#e8a0b4", description: "Lightweight A-line dress with a breezy hem. Machine washable." },
+    { name: "Tailored Wool Blazer", type: "Outerwear", style: "Formal", sizes: ["S", "M", "L", "XL"], price: 3999, color: "#4f5d75", description: "Structured single-breasted blazer in a wool blend. Lined and ready for the office." },
+    { name: "Performance Training Tee", type: "Activewear", style: "Sport", sizes: ["S", "M", "L", "XL", "XXL"], price: 899, color: "#6fb3a6", description: "Quick-dry, moisture-wicking fabric with flatlock seams for gym and running." }
+  ];
+  const SHAPES = {
+    Shirts: "M120 70 L170 48 Q200 74 230 48 L280 70 L300 150 L268 140 L268 330 L132 330 L132 140 L100 150 Z",
+    Kurtas: "M140 40 L260 40 L282 350 L118 350 Z",
+    Trousers: "M118 40 L282 40 L292 350 L214 350 L200 160 L186 350 L108 350 Z",
+    Dresses: "M160 40 L240 40 L252 120 L300 350 L100 350 L148 120 Z",
+    Outerwear: "M118 60 L168 44 L200 92 L232 44 L282 60 L304 170 L276 164 L276 340 L124 340 L124 164 L96 170 Z",
+    Activewear: "M122 66 L170 46 Q200 80 230 46 L278 66 L292 150 L266 144 L266 320 L134 320 L134 144 L108 150 Z"
+  };
+  function art(type, color, label) {
+    const d = SHAPES[type] || SHAPES.Shirts;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf3"/><stop offset="1" stop-color="${color}" stop-opacity=".4"/></linearGradient></defs><rect width="400" height="500" fill="url(#g)"/><path d="${d}" fill="${color}" stroke="rgba(0,0,0,.18)" stroke-width="3" stroke-linejoin="round"/><text x="200" y="468" text-anchor="middle" font-family="Arial" font-size="20" fill="#5b5247">${esc(label)}</text></svg>`;
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  }
+  function previewCatalog() {
+    return SAMPLE.map((p, i) => ({ id: "s" + i, name: p.name, type: p.type, style: p.style, sizes: p.sizes, price: p.price, description: p.description, images: [art(p.type, p.color, p.name)], active: true, featured: i < 3 }));
+  }
+
+  /* ---------- state ---------- */
+  const S = { db: null, user: null, uid: null, canEdit: false, preview: false, products: [], enquiries: [], statuses: {}, filters: { q: "", type: "", style: "", size: "", max: 0 }, current: null, editing: null, images: [], confirmFn: null };
+
+  /* ---------- boot ---------- */
+  async function boot() {
+    wire();
+    const c = window.claude;
+    if (c && typeof c.use === "function") {
+      try { S.user = await c.use("user"); } catch (e) { S.user = null; }
+      try { S.db = await c.use("db"); } catch (e) { S.db = null; }
+    }
+    if (S.user) {
+      try { S.uid = await S.user.id(); } catch (e) { S.uid = null; }
+      try { S.canEdit = !!(await S.user.canEdit()); } catch (e) { S.canEdit = false; }
+    }
+    if (S.db) {
+      listen();
+    } else {
+      S.preview = true;
+      S.products = previewCatalog();
+      notice("Live store not connected in this view, so you are seeing the sample catalogue. Enquiries and staff tools need a live connection.", true);
+    }
+    renderAll();
+  }
+
+  function listen() {
+    let loaded = false;
+    const t = setTimeout(() => { if (!loaded) notice("Still connecting to the store. Changes may take a moment to appear."); }, 10000);
+    S.db.collection("products").onSnapshot(snap => {
+      if (snap.metadata.fromCache && snap.size === 0 && !loaded) return;
+      loaded = true; clearTimeout(t); hideNotice();
+      S.products = snap.docs.filter(d => d.exists).map(d => ({ ...d.data(), id: d.id }));
+      renderAll();
+    }, err => { clearTimeout(t); notice(errMsg(err), true); });
+
+    if (S.canEdit) {
+      S.db.collection("enquiries").onSnapshot(snap => {
+        S.enquiries = snap.docs.filter(d => d.exists).flatMap(d => ((d.data().items) || []).map(it => ({ ...it, owner: d.id })));
+        renderAll();
+      }, err => notice(errMsg(err), true));
+      S.db.collection("enquiry_status").onSnapshot(snap => {
+        const m = {};
+        snap.docs.forEach(d => { if (d.exists) m[d.id] = d.data().status; });
+        S.statuses = m; renderAll();
+      }, err => notice(errMsg(err), true));
+    }
+  }
+
+  /* ---------- rendering ---------- */
+  function renderAll() {
+    syncPrice();
+    renderGrid();
+    renderStaff();
+  }
+
+  function filtered() {
+    const f = S.filters;
+    return S.products.filter(p => p.active !== false
+      && (!f.type || p.type === f.type)
+      && (!f.style || p.style === f.style)
+      && (!f.size || (p.sizes || []).includes(f.size))
+      && (!f.max || (Number(p.price) || 0) <= f.max)
+      && (!f.q || `${p.name} ${p.description || ""} ${p.type} ${p.style}`.toLowerCase().includes(f.q)));
+  }
+
+  function renderGrid() {
+    const list = filtered();
+    $("count").textContent = `${list.length} garment${list.length === 1 ? "" : "s"} found`;
+    $("grid").innerHTML = list.map((p, i) => `
+      <article class="card" style="animation-delay:${Math.min(i * 60, 480)}ms">
+        <div class="img" data-open="${esc(p.id)}" role="button" tabindex="0" aria-label="View details for ${esc(p.name)}">
+          <img src="${safeImg((p.images || [])[0])}" alt="${esc(p.name)}" loading="lazy">
+        </div>
+        <div class="body">
+          <div class="meta">${esc(p.type)} · ${esc(p.style)}${p.featured ? ' · <span class="chip" style="margin:0">Featured</span>' : ""}</div>
+          <h3>${esc(p.name)}</h3>
+          <div>${(p.sizes || []).map(s => `<span class="chip">${esc(s)}</span>`).join("")}</div>
+          <div class="foot">
+            <span class="price">${money(p.price)}</span>
+            <button class="btn accent sm" data-interest="${esc(p.id)}">I'm interested</button>
+          </div>
+        </div>
+      </article>`).join("") || `<div class="empty">No garments match these filters. Try clearing one.</div>`;
+  }
+
+  function syncPrice() {
+    const sl = $("fprice");
+    const top = Math.max(1000, Math.ceil(Math.max(0, ...S.products.map(p => Number(p.price) || 0)) / 500) * 500);
+    const wasTop = !sl.max || Number(sl.value) >= Number(sl.max);
+    sl.max = top;
+    if (wasTop) sl.value = top;
+    S.filters.max = Number(sl.value);
+    $("fpriceVal").textContent = money(sl.value);
+  }
+
+  function statusOf(e) { return S.statuses[e.id] || "New"; }
+
+  function renderStaff() {
+    const live = S.canEdit && !S.preview;
+    $("staffGate").classList.toggle("hidden", live);
+    $("console").classList.toggle("hidden", !live);
+    if (!live) return;
+    $("stTotal").textContent = S.products.length;
+    $("stEnq").textContent = S.enquiries.length;
+    $("stNew").textContent = S.enquiries.filter(e => statusOf(e) === "New").length;
+    $("pRows").innerHTML = S.products.slice().sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || ""))).map(p => `
+      <tr>
+        <td>${safeImg((p.images || [])[0]) ? `<img class="thumb" src="${safeImg(p.images[0])}" alt="">` : ""}</td>
+        <td><b>${esc(p.name)}</b><div class="meta">${esc(p.type)} · ${esc(p.style)}</div></td>
+        <td>${(p.sizes || []).map(s => `<span class="chip">${esc(s)}</span>`).join("")}</td>
+        <td>${money(p.price)}</td>
+        <td><span class="chip ${p.active === false ? "pill-off" : "pill-ok"}">${p.active === false ? "Hidden" : "Live"}</span></td>
+        <td><div class="row-actions"><button class="btn ghost sm" data-edit="${esc(p.id)}">Edit</button><button class="btn ghost sm" data-del="${esc(p.id)}">Delete</button></div></td>
+      </tr>`).join("") || `<tr><td colspan="6" class="meta" style="padding:26px">No garments yet. Add one, or load the sample data.</td></tr>`;
+    renderEnquiries();
+  }
+
+  function enquiriesView() {
+    const f = $("eStatus").value;
+    return S.enquiries.filter(e => !f || statusOf(e) === f).sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+  }
+
+  function renderEnquiries() {
+    $("eRows").innerHTML = enquiriesView().map(e => `
+      <tr>
+        <td>${esc(fmtDate(e.createdAt))}</td>
+        <td><b>${esc(e.name)}</b>${e.sample ? ' <span class="chip">Sample</span>' : ""}</td>
+        <td>${esc(e.phone)}</td>
+        <td>${esc(e.productName)}${e.size ? ` <span class="chip">Size ${esc(e.size)}</span>` : ""}</td>
+        <td><select class="input sel" data-status="${esc(e.id)}" aria-label="Status for ${esc(e.name)}">${STATUSES.map(s => `<option ${s === statusOf(e) ? "selected" : ""}>${s}</option>`).join("")}</select></td>
+      </tr>`).join("") || `<tr><td colspan="5" class="meta" style="padding:26px">No enquiries yet.</td></tr>`;
+  }
+
+  /* ---------- shop interactions ---------- */
+  function openProduct(id) {
+    const p = S.products.find(x => x.id === id); if (!p) return;
+    S.current = p;
+    $("dpBody").innerHTML = `
+      <button class="x" data-close aria-label="Close">×</button>
+      <div class="gallery">${(p.images || []).map(u => `<img src="${safeImg(u)}" alt="${esc(p.name)}">`).join("")}</div>
+      <div class="meta" style="margin-top:16px">${esc(p.type)} · ${esc(p.style)}</div>
+      <h2 style="font-size:30px;margin:4px 0 6px">${esc(p.name)}</h2>
+      <div class="price" style="font-size:22px">${money(p.price)}</div>
+      <p style="margin:14px 0">${esc(p.description || "")}</p>
+      <h3 style="font-size:16px;margin:16px 0 8px;font-family:Inter,sans-serif">Available sizes</h3>
+      <div class="sizes">${(p.sizes || []).map(s => `<span class="size-pill">${esc(s)}</span>`).join("")}</div>
+      <div style="margin-top:22px;display:flex;justify-content:flex-end">
+        <button class="btn accent" data-interest="${esc(p.id)}">I'm interested</button>
+      </div>`;
+    $("dlgProduct").showModal();
+  }
+
+  function openInterest(id) {
+    const p = S.products.find(x => x.id === id); if (!p) return;
+    S.current = p;
+    $("iProduct").textContent = `${p.name} · ${money(p.price)}`;
+    $("iSize").innerHTML = `<option value="">No preference</option>` + (p.sizes || []).map(s => `<option>${esc(s)}</option>`).join("");
+    $("iName").value = ""; $("iPhone").value = ""; $("iConsent").checked = false;
+    setErrs({ iName: "", iPhone: "", iConsent: "" });
+    $("dlgInterest").showModal();
+    setTimeout(() => $("iName").focus(), 60);
+  }
+
+  const VALID_NAME = v => { v = v.trim(); if (v.length < 2 || v.length > 60) return "Please enter 2 to 60 characters."; if (!/^[\p{L}][\p{L}\s.'-]*$/u.test(v)) return "Use letters, spaces, dots, apostrophes or hyphens only."; return ""; };
+  const VALID_PHONE = v => { const d = v.replace(/[\s()-]/g, ""); return /^(\+91)?[6-9]\d{9}$/.test(d) ? "" : "Enter a valid 10-digit mobile number, optionally with +91."; };
+
+  function setErrs(map) {
+    for (const [id, msg] of Object.entries(map)) {
+      const el = $(id + "Err"); if (el) el.textContent = msg || "";
+      const inp = $(id); if (inp && inp.classList) inp.classList.toggle("invalid", !!msg);
+    }
+  }
+
+  async function sendEnquiry(e) {
+    e.preventDefault();
+    const name = $("iName").value, phone = $("iPhone").value, size = $("iSize").value;
+    const errs = { iName: VALID_NAME(name), iPhone: VALID_PHONE(phone), iConsent: $("iConsent").checked ? "" : "Please tick the box to continue." };
+    setErrs(errs);
+    if (Object.values(errs).some(Boolean)) return;
+    if (!S.db || !S.uid) { toast("Enquiries can't be saved in this view. Please open the page while signed in to Claude."); return; }
+
+    const btn = $("iSubmit"); btn.disabled = true; btn.textContent = "Sending…";
+    try {
+      const ref = S.db.doc("enquiries/" + S.uid);
+      const snap = await ref.get();
+      if (snap.metadata.fromCache) throw new Error("Couldn't reach the store. Please try again.");
+      const items = snap.exists ? (snap.data().items || []).slice() : [];
+      if (items.length >= MAX_ENQ) throw new Error("This enquiry limit has been reached. Please contact the store directly.");
+      items.push({ id: "enq_" + uid(), productId: S.current.id, productName: S.current.name, size, name: name.trim(), phone: normPhone(phone), createdAt: new Date().toISOString(), consent: true });
+      await ref.set({ items });
+      $("dlgInterest").close();
+      toast("Thank you! Our team will contact you shortly.");
+    } catch (err) {
+      toast(errMsg(err));
+    } finally {
+      btn.disabled = false; btn.textContent = "Send my enquiry";
+    }
+  }
+
+  /* ---------- staff: products ---------- */
+  function openEdit(id) {
+    const p = id ? S.products.find(x => x.id === id) : null;
+    S.editing = p || null;
+    S.images = p ? (p.images || []).slice() : [];
+    $("pTitle").textContent = p ? "Edit garment" : "Add garment";
+    $("pName").value = p ? p.name : "";
+    $("pType").innerHTML = TYPES.map(t => `<option ${p && p.type === t ? "selected" : ""}>${t}</option>`).join("");
+    $("pStyle").innerHTML = STYLES.map(t => `<option ${p && p.style === t ? "selected" : ""}>${t}</option>`).join("");
+    $("pPrice").value = p ? p.price : "";
+    $("pDesc").value = p ? (p.description || "") : "";
+    $("pSizes").innerHTML = SIZES.map(s => `<label><input type="checkbox" name="size" value="${s}" ${p && (p.sizes || []).includes(s) ? "checked" : ""}> ${s}</label>`).join("");
+    $("pActive").checked = p ? p.active !== false : true;
+    $("pFeatured").checked = !!(p && p.featured);
+    $("pImgFile").value = "";
+    renderImgs();
+    setErrs({ pName: "", pType: "", pStyle: "", pPrice: "", pDesc: "", pSizes: "", pImgFile: "" });
+    $("dlgEdit").showModal();
+  }
+
+  function renderImgs() {
+    $("pImgs").innerHTML = S.images.map((u, i) => `<div><img src="${safeImg(u)}" alt="Photo ${i + 1}"><button type="button" data-rm="${i}" aria-label="Remove photo ${i + 1}">×</button></div>`).join("");
+  }
+
+  function compress(file) {
+    return new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onerror = reject;
+      r.onload = () => {
+        const img = new Image();
+        img.onerror = reject;
+        img.onload = () => {
+          const scale = Math.min(1, 600 / Math.max(img.width, img.height));
+          const c = document.createElement("canvas");
+          c.width = Math.max(1, Math.round(img.width * scale));
+          c.height = Math.max(1, Math.round(img.height * scale));
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          resolve(c.toDataURL("image/jpeg", 0.72));
+        };
+        img.src = r.result;
+      };
+      r.readAsDataURL(file);
+    });
+  }
+
+  async function onFiles(e) {
+    const files = [...e.target.files];
+    for (const f of files) {
+      if (S.images.length >= MAX_IMAGES) { setErrs({ pImgFile: `Up to ${MAX_IMAGES} photos per garment.` }); break; }
+      if (!/^image\//.test(f.type)) { setErrs({ pImgFile: "Only image files can be added." }); continue; }
+      try { S.images.push(await compress(f)); }
+      catch (err) { setErrs({ pImgFile: "Couldn't read that image. Try a JPG or PNG." }); }
+    }
+    e.target.value = "";
+    renderImgs();
+  }
+
+  async function saveProduct(e) {
+    e.preventDefault();
+    if (!S.db) { toast("Connect to the store before saving."); return; }
+    const sizes = [...document.querySelectorAll("#pSizes input:checked")].map(x => x.value);
+    const data = {
+      name: $("pName").value.trim(), type: $("pType").value, style: $("pStyle").value,
+      price: Math.round(Number($("pPrice").value)), description: $("pDesc").value.trim(),
+      sizes, images: S.images.slice(), active: $("pActive").checked, featured: $("pFeatured").checked
+    };
+    const errs = {
+      pName: (data.name.length < 2 || data.name.length > 80) ? "Name must be 2 to 80 characters." : "",
+      pType: TYPES.includes(data.type) ? "" : "Choose a garment type.",
+      pStyle: STYLES.includes(data.style) ? "" : "Choose a style.",
+      pPrice: (data.price > 0 && data.price <= 1000000) ? "" : "Enter a whole-rupee price up to ₹10,00,000.",
+      pDesc: data.description.length > 600 ? "Keep the description under 600 characters." : "",
+      pSizes: sizes.length ? "" : "Select at least one size.",
+      pImgFile: data.images.length ? "" : "Add at least one photo."
+    };
+    setErrs(errs);
+    if (Object.values(errs).some(Boolean)) return;
+
+    const now = new Date().toISOString();
+    const id = S.editing ? S.editing.id : "p_" + uid();
+    const doc = { ...data, createdAt: S.editing ? (S.editing.createdAt || now) : now, updatedAt: now };
+    if (JSON.stringify(doc).length > MAX_DOC) { setErrs({ pImgFile: "These photos are too large together. Remove one or use smaller images." }); return; }
+
+    const btn = $("pSave"); btn.disabled = true;
+    try {
+      await S.db.doc("products/" + id).set(doc);
+      $("dlgEdit").close();
+      toast(S.editing ? "Garment updated" : "Garment added");
+    } catch (err) { toast(errMsg(err)); }
+    finally { btn.disabled = false; }
+  }
+
+  function askConfirm(text, fn) {
+    $("cfText").textContent = text;
+    S.confirmFn = fn;
+    $("dlgConfirm").showModal();
+  }
+
+  async function seedSamples() {
+    if (!S.db || !S.uid) { toast("Connect to the store first."); return; }
+    if (S.products.length) { toast("The catalogue already has garments."); return; }
+    try {
+      for (const p of SAMPLE) {
+        const now = new Date().toISOString();
+        await S.db.doc("products/p_" + uid()).set({
+          name: p.name, type: p.type, style: p.style, sizes: p.sizes, price: p.price, description: p.description,
+          images: [art(p.type, p.color, p.name)], active: true, featured: false, createdAt: now, updatedAt: now
+        });
+      }
+      const ref = S.db.doc("enquiries/" + S.uid);
+      const snap = await ref.get();
+      if (snap.metadata.fromCache) throw new Error("Couldn't reach the store. Try again.");
+      const items = snap.exists ? (snap.data().items || []).slice() : [];
+      const samples = [
+        ["Sample: Asha Menon", "+919800000001", "Linen Button-Down Shirt", "M"],
+        ["Sample: Rahul Verma", "+919800000002", "Slim Chino Trousers", "32"],
+        ["Sample: Divya Iyer", "+919800000003", "Floral Summer Dress", "S"]
+      ].map(([name, phone, productName, size], i) => ({
+        id: "smp_" + uid(), productId: "", productName, size, name, phone, sample: true,
+        createdAt: new Date(Date.now() - i * 86400000).toISOString()
+      }));
+      await ref.set({ items: items.concat(samples) });
+      toast("Sample garments and enquiries loaded");
+    } catch (err) { toast(errMsg(err)); }
+  }
+
+  async function clearSamples() {
+    if (!S.db || !S.uid) return;
+    try {
+      const ref = S.db.doc("enquiries/" + S.uid);
+      const snap = await ref.get();
+      if (snap.metadata.fromCache) throw new Error("Couldn't reach the store. Try again.");
+      const items = ((snap.data() || {}).items || []).filter(x => !x.sample);
+      await ref.set({ items });
+      toast("Sample enquiries removed");
+    } catch (err) { toast(errMsg(err)); }
+  }
+
+  /* ---------- UI wiring ---------- */
+  function populate(sel, first, list) {
+    sel.innerHTML = `<option value="">${first}</option>` + list.map(x => `<option>${esc(x)}</option>`).join("");
+  }
+
+  function show(v) {
+    document.querySelectorAll(".tab[data-view]").forEach(b => b.classList.toggle("on", b.dataset.view === v));
+    $("shop").classList.toggle("hidden", v !== "shop");
+    $("staff").classList.toggle("hidden", v !== "staff");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function showSub(v) {
+    document.querySelectorAll("[data-sub]").forEach(b => b.classList.toggle("on", b.dataset.sub === v));
+    $("subProducts").classList.toggle("hidden", v !== "products");
+    $("subEnquiries").classList.toggle("hidden", v !== "enquiries");
+  }
+
+  function toast(msg) {
+    const t = $("toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 3800);
+  }
+
+  function notice(msg, warn) {
+    const n = $("notice"); n.textContent = msg;
+    n.classList.toggle("warn", !!warn); n.classList.remove("hidden");
+  }
+  function hideNotice() { $("notice").classList.add("hidden"); }
+
+  function wire() {
+    populate($("ftype"), "All types", TYPES);
+    populate($("fstyle"), "All styles", STYLES);
+    populate($("fsize"), "Any size", SIZES);
+
+    $("fq").addEventListener("input", e => { S.filters.q = e.target.value.trim().toLowerCase(); renderGrid(); });
+    $("ftype").addEventListener("change", e => { S.filters.type = e.target.value; renderGrid(); });
+    $("fstyle").addEventListener("change", e => { S.filters.style = e.target.value; renderGrid(); });
+    $("fsize").addEventListener("change", e => { S.filters.size = e.target.value; renderGrid(); });
+    $("fprice").addEventListener("input", e => { S.filters.max = Number(e.target.value); $("fpriceVal").textContent = money(e.target.value); renderGrid(); });
+
+    document.querySelectorAll(".tab[data-view]").forEach(b => b.addEventListener("click", () => show(b.dataset.view)));
+    document.querySelectorAll("[data-sub]").forEach(b => b.addEventListener("click", () => showSub(b.dataset.sub)));
+
+    $("grid").addEventListener("click", e => {
+      const i = e.target.closest("[data-interest]");
+      if (i) { openInterest(i.dataset.interest); return; }
+      const o = e.target.closest("[data-open]");
+      if (o) openProduct(o.dataset.open);
+    });
+    $("grid").addEventListener("keydown", e => {
+      if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-open]")) { e.preventDefault(); openProduct(e.target.dataset.open); }
+    });
+
+    $("dlgProduct").addEventListener("click", e => {
+      const b = e.target.closest("[data-interest]");
+      if (b) { $("dlgProduct").close(); openInterest(b.dataset.interest); }
+    });
+    document.querySelectorAll("dialog").forEach(d => d.addEventListener("click", e => {
+      if (e.target === d || e.target.closest("[data-close]")) d.close();
+    }));
+
+    $("iForm").addEventListener("submit", sendEnquiry);
+    $("pForm").addEventListener("submit", saveProduct);
+    $("pImgFile").addEventListener("change", onFiles);
+    $("pImgs").addEventListener("click", e => {
+      const b = e.target.closest("[data-rm]");
+      if (b) { S.images.splice(Number(b.dataset.rm), 1); renderImgs(); }
+    });
+
+    $("addBtn").addEventListener("click", () => openEdit(null));
+    $("seedBtn").addEventListener("click", seedSamples);
+    $("clearSmp").addEventListener("click", clearSamples);
+
+    $("pRows").addEventListener("click", e => {
+      const ed = e.target.closest("[data-edit]");
+      const dl = e.target.closest("[data-del]");
+      if (ed) openEdit(ed.dataset.edit);
+      if (dl) {
+        const p = S.products.find(x => x.id === dl.dataset.del); if (!p) return;
+        askConfirm(`Delete "${p.name}"? This can't be undone.`, async () => {
+          await S.db.doc("products/" + p.id).delete();
+          toast("Garment deleted");
+        });
+      }
+    });
+
+    $("eStatus").addEventListener("change", renderEnquiries);
+    $("eRows").addEventListener("change", async e => {
+      const sel = e.target.closest("select[data-status]"); if (!sel) return;
+      try {
+        await S.db.doc("enquiry_status/" + sel.dataset.status).set({ status: sel.value, updatedAt: new Date().toISOString() });
+        toast("Status updated");
+      } catch (err) { toast(errMsg(err)); }
+    });
+
+    $("csvBtn").addEventListener("click", async () => {
+      const esc2 = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const rows = [["Received", "Name", "Phone", "Garment", "Size", "Status"]]
+        .concat(enquiriesView().map(e => [fmtDate(e.createdAt), e.name, e.phone, e.productName, e.size || "", statusOf(e)]));
+      const csv = rows.map(r => r.map(esc2).join(",")).join("\n");
+      try { await navigator.clipboard.writeText(csv); toast("CSV copied. Paste it into Excel or Sheets."); }
+      catch (err) { toast("Copying is blocked here. Select the table and copy it instead."); }
+    });
+
+    $("cfOk").addEventListener("click", async () => {
+      const fn = S.confirmFn; S.confirmFn = null;
+      $("dlgConfirm").close();
+      if (fn) { try { await fn(); } catch (e) { toast(errMsg(e)); } }
+    });
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>
