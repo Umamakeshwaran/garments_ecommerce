@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Threadline Garments · Shop and Admin</title>
+<meta name="description" content="Browse shirts, kurtas, trousers, dresses and outerwear. Send an interest enquiry, and manage the catalogue from the admin console.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f3ec;--ink:#1c1a17;--muted:#6d645a;--card:#fff;--line:#e6dfd3;--accent:#b4532a;--ok:#2f7d4f;--bad:#b42318;--r:16px;--shadow:0 14px 34px -16px rgba(40,30,20,.28)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;font-size:15px}
+h1,h2,h3{font-family:"Playfair Display",Georgia,serif;margin:0;line-height:1.15}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+.meta{color:var(--muted);font-size:13px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:10px 18px;font-weight:600;background:var(--ink);color:#fff;text-decoration:none;transition:transform .2s ease,box-shadow .2s ease}
+.btn:hover{transform:translateY(-1px);box-shadow:0 8px 18px -8px rgba(0,0,0,.45)}
+.btn:active{transform:scale(.98)}
+.btn.accent{background:var(--accent)}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.btn.danger{background:var(--bad)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+.btn.sm{padding:6px 12px;font-size:13px}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.field>label,.lbl{font-size:13px;font-weight:600;color:var(--muted)}
+.input{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;width:100%;color:var(--ink);transition:border-color .2s,box-shadow .2s}
+.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px rgba(180,83,42,.15)}
+.input.invalid{border-color:var(--bad)}
+.input.sel{width:auto;padding:6px 10px;border-radius:10px;font-size:13px}
+.err{color:var(--bad);font-size:12.5px;min-height:1em}
+.chip{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;background:#efe8dc;color:#4a4339;margin:2px 2px 2px 0}
+.pill-ok{background:#dcefe5;color:#1f5c3a}
+.pill-off{background:#efe8dc;color:#5a5044}
+.notice{border:1px solid #cfe2dd;background:#f1f7f5;border-radius:12px;padding:12px 14px;font-size:13px;color:#2e4a46;margin:16px auto}
+.notice.warn{background:#fff7e8;border-color:#f1d9a6;color:#6b4a12}
+header.top{position:sticky;top:0;z-index:20;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);background:rgba(247,243,236,.88);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;height:64px}
+.logo{font-family:"Playfair Display",serif;font-size:22px;font-weight:700}
+.logo span{color:var(--accent)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{border:0;background:transparent;padding:8px 14px;border-radius:999px;font-weight:600;color:var(--muted);transition:background .25s,color .25s}
+.tab:hover{color:var(--ink)}
+.tab.on{background:var(--ink);color:#fff}
+.hero{position:relative;overflow:hidden;padding:76px 0 60px;background:linear-gradient(120deg,#f2dcc6,#f7f3ec 40%,#d3e8e3 70%,#f2dcc6);background-size:300% 300%;animation:drift 16s ease infinite}
+@keyframes drift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.blob{position:absolute;border-radius:50%;filter:blur(42px);opacity:.5;animation:float 9s ease-in-out infinite;pointer-events:none}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-22px)}}
+.hero-in{position:relative;animation:fadeUp .9s ease both}
+.hero h1{font-size:clamp(34px,6vw,60px);max-width:15ch;margin:10px 0 14px}
+.hero p{color:var(--muted);max-width:54ch;font-size:17px;margin:0 0 24px}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.filters{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1.5fr;gap:10px;align-items:end;margin:30px 0 16px;background:var(--card);padding:14px;border-radius:var(--r);box-shadow:var(--shadow);border:1px solid var(--line)}
+@media(max-width:900px){.filters{grid-template-columns:1fr 1fr}}
+.filters .field{margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:18px;padding-bottom:70px}
+.card{background:var(--card);border-radius:var(--r);overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column;animation:fadeUp .6s ease both;transition:transform .35s ease,box-shadow .35s ease}
+.card:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.card .img{aspect-ratio:4/5;background:#ece6dc;overflow:hidden;cursor:pointer}
+.card .img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s ease}
+.card:hover .img img{transform:scale(1.05)}
+.card .body{padding:14px 14px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card h3{font-size:18px}
+.price{font-weight:700;font-size:17px}
+.card .foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;flex-wrap:wrap}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:56px 0}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+dialog{border:0;border-radius:20px;padding:0;width:min(680px,94vw);max-height:90vh;overflow:auto;box-shadow:0 30px 80px -20px rgba(0,0,0,.45);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(20,16,12,.5);backdrop-filter:blur(3px);animation:fadeIn .25s ease}
+dialog[open]>.sheet{animation:pop .32s cubic-bezier(.2,.8,.2,1)}
+.sheet{padding:26px;position:relative}
+.x{position:absolute;top:14px;right:14px;border:0;background:#f1ece4;border-radius:50%;width:34px;height:34px;font-size:20px;line-height:1;color:var(--muted)}
+.x:hover{background:#e6dfd3}
+.gallery{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;border-radius:14px}
+.gallery>img{flex:0 0 100%;min-width:0;scroll-snap-align:start;aspect-ratio:4/5;object-fit:cover;border-radius:14px}
+.sizes{display:flex;flex-wrap:wrap;gap:8px}
+.size-pill{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 12px;font-weight:600;font-size:14px}
+.chips-pick{display:flex;flex-wrap:wrap;gap:6px}
+.chips-pick label{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:5px 10px;cursor:pointer;font-size:13px}
+.chips-pick input{accent-color:var(--accent)}
+.imgs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.imgs>div{position:relative}
+.imgs img{width:76px;height:94px;object-fit:cover;border-radius:10px;border:1px solid var(--line);display:block}
+.imgs button{position:absolute;top:-7px;right:-7px;border:0;border-radius:50%;width:22px;height:22px;background:var(--bad);color:#fff;font-size:13px;line-height:1}
+.consent{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin:4px 0}
+.consent input{margin-top:3px;accent-color:var(--accent);width:16px;height:16px;flex:0 0 auto}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,140px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;transition:transform .45s cubic-bezier(.2,.8,.2,1);z-index:60;max-width:92vw;box-shadow:0 12px 30px -10px rgba(0,0,0,.5);font-size:14px}
+.toast.show{transform:translate(-50%,0)}
+.card-box{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:26px;max-width:460px;margin:40px auto;animation:fadeUp .6s ease both}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0}
+@media(max-width:620px){.stats{grid-template-columns:1fr}}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;transition:transform .3s ease}
+.stat:hover{transform:translateY(-2px)}
+.stat b{font-size:28px;font-family:"Playfair Display",serif;display:block}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:6px 0 14px}
+.row-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.table-wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:#faf6ef}
+.thumb{width:44px;height:55px;object-fit:cover;border-radius:8px;display:block}
+.staffbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:22px}
+.add-user{display:grid;grid-template-columns:1.2fr 1.4fr 1fr 1fr 1fr 1fr auto;gap:8px;align-items:end;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:14px}
+@media(max-width:900px){.add-user{grid-template-columns:1fr 1fr}}
+.add-user .field{margin:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap bar">
+    <div class="logo">Thread<span>line</span></div>
+    <nav class="tabs" aria-label="Main">
+      <button class="tab on" data-view="shop">Shop</button>
+      <button class="tab" data-view="admin">Admin</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div id="notice" class="wrap"><div class="notice hidden" role="status" id="noticeBox"></div></div>
+
+  <!-- STOREFRONT -->
+  <section id="shop">
+    <div class="hero">
+      <div class="blob" style="width:280px;height:280px;background:#e9b98f;top:-80px;right:6%"></div>
+      <div class="blob" style="width:200px;height:200px;background:#9fd0c7;bottom:-60px;left:3%;animation-delay:-4s"></div>
+      <div class="wrap hero-in">
+        <div class="eyebrow">New season · made to fit</div>
+        <h1>Everyday garments, tailored for you.</h1>
+        <p>Shirts, kurtas, trousers, dresses and outerwear. Found something you like? Tap <b>I'm interested</b> and our team will get back to you.</p>
+        <a href="#catalog" class="btn accent">Browse the collection</a>
+      </div>
+    </div>
+    <div class="wrap" id="catalog">
+      <div class="filters" role="search">
+        <div class="field"><label for="fq">Search</label><input class="input" id="fq" type="search" placeholder="Name, style, fabric…"></div>
+        <div class="field"><label for="ftype">Garment type</label><select class="input" id="ftype"></select></div>
+        <div class="field"><label for="fstyle">Style</label><select class="input" id="fstyle"></select></div>
+        <div class="field"><label for="fsize">Size</label><select class="input" id="fsize"></select></div>
+        <div class="field"><label for="fprice">Max price: <span id="fpriceVal"></span></label><input type="range" id="fprice" min="0" step="100"></div>
+      </div>
+      <p class="meta" id="count" aria-live="polite"></p>
+      <div class="grid" id="grid"></div>
+    </div>
+  </section>
+
+  <!-- ADMIN -->
+  <section id="admin" class="hidden">
+    <div class="wrap" style="padding-top:24px">
+
+      <!-- sign in / setup -->
+      <div id="authBox" class="hidden">
+        <div class="card-box" id="loginCard">
+          <div class="eyebrow">Staff sign-in</div>
+          <h2 style="font-size:28px;margin:4px 0 16px">Sign in</h2>
+          <form id="loginForm" novalidate>
+            <div class="field"><label for="lIdent">Email or username</label><input class="input" id="lIdent" autocomplete="username" required></div>
+            <div class="field"><label for="lPass">Password</label><input class="input" id="lPass" type="password" autocomplete="current-password" required></div>
+            <div class="err" id="lErr"></div>
+            <button class="btn accent" id="lBtn" type="submit" style="width:100%;margin-top:6px">Sign in</button>
+          </form>
+        </div>
+        <div class="card-box hidden" id="setupCard">
+          <div class="eyebrow">First-time setup</div>
+          <h2 style="font-size:28px;margin:4px 0 8px">Create the super admin</h2>
+          <p class="meta" style="margin:0 0 16px">This runs once, for the first account. Enter the setup key you set in Cloudflare Pages.</p>
+          <form id="setupForm" novalidate>
+            <div class="field"><label for="sName">Full name</label><input class="input" id="sName" required></div>
+            <div class="field"><label for="sEmail">Email</label><input class="input" id="sEmail" type="email" autocomplete="email" required></div>
+            <div class="field"><label for="sUser">Username (optional)</label><input class="input" id="sUser" autocomplete="username"></div>
+            <div class="field"><label for="sPass">Password (at least 10 characters)</label><input class="input" id="sPass" type="password" autocomplete="new-password" required></div>
+            <div class="field"><label for="sKey">Setup key</label><input class="input" id="sKey" type="password" autocomplete="off" required></div>
+            <div class="err" id="sErr"></div>
+            <button class="btn accent" id="sBtn" type="submit" style="width:100%;margin-top:6px">Create super admin</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- console -->
+      <div id="console" class="hidden">
+        <div class="staffbar">
+          <div><h2 style="font-size:30px">Admin console</h2><div class="meta" id="whoami"></div></div>
+          <div class="row-actions">
+            <div class="tabs" role="tablist">
+              <button class="tab on" data-sub="products">Garments</button>
+              <button class="tab" data-sub="enquiries">Enquiries</button>
+              <button class="tab hidden" data-sub="users" id="usersTab">Users</button>
+            </div>
+            <button class="btn ghost sm" id="signOut">Sign out</button>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><span class="meta">Garments in catalogue</span><b id="stTotal">0</b></div>
+          <div class="stat"><span class="meta">Enquiries received</span><b id="stEnq">0</b></div>
+          <div class="stat"><span class="meta">Awaiting follow-up</span><b id="stNew">0</b></div>
+        </div>
+
+        <div id="subProducts">
+          <div class="toolbar">
+            <span class="meta" id="prodHint"></span>
+            <div class="row-actions">
+              <button class="btn ghost sm" id="seedBtn">Load sample data</button>
+              <button class="btn accent sm" id="addBtn">+ Add garment</button>
+            </div>
+          </div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Photo</th><th>Garment</th><th>Sizes</th><th>Price</th><th>Status</th><th></th></tr></thead>
+            <tbody id="pRows"></tbody>
+          </table></div>
+        </div>
+
+        <div id="subEnquiries" class="hidden">
+          <div class="toolbar">
+            <div class="row-actions">
+              <label class="meta" for="eStatus">Show:</label>
+              <select class="input sel" id="eStatus">
+                <option value="">All</option><option>New</option><option>Contacted</option><option>Closed</option>
+              </select>
+            </div>
+            <div class="row-actions">
+              <button class="btn ghost sm" id="clearSmp">Remove sample enquiries</button>
+              <button class="btn ghost sm" id="csvBtn">Copy as CSV</button>
+            </div>
+          </div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Received</th><th>Name</th><th>Phone</th><th>Garment</th><th>Status</th></tr></thead>
+            <tbody id="eRows"></tbody>
+          </table></div>
+        </div>
+
+        <div id="subUsers" class="hidden">
+          <form class="add-user" id="userForm" novalidate>
+            <div class="field"><label for="uName">Name</label><input class="input" id="uName" required></div>
+            <div class="field"><label for="uEmail">Email</label><input class="input" id="uEmail" type="email" required></div>
+            <div class="field"><label for="uUser">Username</label><input class="input" id="uUser"></div>
+            <div class="field"><label for="uPass">Temp password</label><input class="input" id="uPass" type="password" required></div>
+            <div class="field"><label for="uRole">Role</label>
+              <select class="input" id="uRole"><option value="staff">Staff</option><option value="admin">Admin</option><option value="super_admin">Super admin</option></select>
+            </div>
+            <div class="field"><label>&nbsp;</label><button class="btn accent" type="submit">Add user</button></div>
+            <div class="err" id="uErr" style="grid-column:1/-1"></div>
+          </form>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Name</th><th>Email / username</th><th>Role</th><th>Last sign-in</th><th>Active</th><th></th></tr></thead>
+            <tbody id="uRows"></tbody>
+          </table></div>
+          <p class="meta" style="margin-top:10px">Staff can view enquiries and update their status. Admins also manage garments and sample data. Super admins manage users.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Garment detail -->
+<dialog id="dlgProduct" aria-label="Garment details"><div class="sheet" id="dpBody"></div></dialog>
+
+<!-- Interest enquiry -->
+<dialog id="dlgInterest" aria-label="Enquire about this garment">
+  <div class="sheet">
+    <button class="x" data-close aria-label="Close">×</button>
+    <div class="eyebrow">Enquiry</div>
+    <h2 style="font-size:26px;margin:4px 0 4px">I'm interested</h2>
+    <p class="meta" id="iProduct" style="margin:0 0 18px"></p>
+    <form id="iForm" novalidate>
+      <div class="field"><label for="iSize">Size you'd like (optional)</label><select class="input" id="iSize"></select></div>
+      <div class="field"><label for="iName">Full name</label><input class="input" id="iName" autocomplete="name" maxlength="60" required><div class="err" id="iNameErr"></div></div>
+      <div class="field"><label for="iPhone">Mobile number</label><input class="input" id="iPhone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+91 98765 43210" required><div class="err" id="iPhoneErr"></div></div>
+      <div class="notice" style="margin:6px 0 14px">
+        <b>Privacy notice.</b> We use your name and phone number only to reply to this enquiry, for example to confirm stock, size or price. Only authorised store staff can see your details. We do not sell or share them with third parties, and we do not use them for marketing unless you separately agree. You can ask us to delete your enquiry by contacting the store.
+      </div>
+      <label class="consent" for="iConsent"><input type="checkbox" id="iConsent"><span>I have read this notice and agree that the store may contact me about this enquiry.</span></label>
+      <div class="err" id="iConsentErr"></div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap">
+        <button type="button" class="btn ghost" data-close>Cancel</button>
+        <button type="submit" class="btn accent" id="iSubmit">Send my enquiry</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<!-- Add / edit garment -->
+<dialog id="dlgEdit" aria-label="Garment form">
+  <div class="sheet">
+    <button class="x" data-close aria-label="Close">×</button>
+    <h2 id="pTitle" style="font-size:26px;margin-bottom:16px">Add garment</h2>
+    <form id="pForm" novalidate>
+      <div class="field"><label for="pName">Name</label><input class="input" id="pName" maxlength="80"><div class="err" id="pNameErr"></div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="field"><label for="pType">Garment type</label><select class="input" id="pType"></select></div>
+        <div class="field"><label for="pStyle">Style</label><select class="input" id="pStyle"></select></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="field"><label for="pPrice">Price (₹)</label><input class="input" id="pPrice" type="number" min="1" max="1000000" step="1"><div class="err" id="pPriceErr"></div></div>
+        <div class="field"><span class="lbl">Visibility</span>
+          <div class="chips-pick"><label><input type="checkbox" id="pActive"> Show in shop</label><label><input type="checkbox" id="pFeatured"> Featured</label></div>
+        </div>
+      </div>
+      <div class="field"><span class="lbl">Available sizes</span><div class="chips-pick" id="pSizes"></div><div class="err" id="pSizesErr"></div></div>
+      <div class="field"><label for="pDesc">Description and key details</label><textarea class="input" id="pDesc" rows="4" maxlength="600"></textarea><div class="err" id="pDescErr"></div></div>
+      <div class="field">
+        <span class="lbl">Photos (up to 3, JPG or PNG)</span>
+        <div class="imgs" id="pImgs"></div>
+        <input class="input" id="pImgFile" type="file" accept="image/*" multiple>
+        <div class="err" id="pImgErr"></div>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap">
+        <button type="button" class="btn ghost" data-close>Cancel</button>
+        <button type="submit" class="btn accent" id="pSave">Save garment</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<!-- Reset password -->
+<dialog id="dlgPw" aria-label="Reset password">
+  <div class="sheet">
+    <button class="x" data-close aria-label="Close">×</button>
+    <h2 style="font-size:24px;margin-bottom:8px">Reset password</h2>
+    <p class="meta" id="pwWho" style="margin:0 0 16px"></p>
+    <div class="field"><label for="pwNew">New password (at least 10 characters)</label><input class="input" id="pwNew" type="password" autocomplete="new-password"><div class="err" id="pwErr"></div></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <button class="btn ghost" data-close>Cancel</button>
+      <button class="btn accent" id="pwSave">Set password</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Confirm -->
+<dialog id="dlgConfirm" aria-label="Confirm">
+  <div class="sheet">
+    <h2 style="font-size:22px;margin-bottom:10px">Are you sure?</h2>
+    <p id="cfText" class="meta" style="font-size:15px;margin:0 0 20px"></p>
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <button class="btn ghost" data-close>Cancel</button>
+      <button class="btn danger" id="cfOk">Yes, continue</button>
+    </div>
+  </div>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  /* ---------- constants & helpers ---------- */
+  const TYPES = ["Shirts", "Kurtas", "Trousers", "Dresses", "Outerwear", "Activewear"];
+  const STYLES = ["Casual", "Smart Casual", "Formal", "Ethnic", "Sport"];
+  const SIZES = ["XS", "S", "M", "L", "XL", "XXL", "28", "30", "32", "34", "36"];
+  const ROLE_RANK = { staff: 1, admin: 2, super_admin: 3 };
+  const ROLE_LABEL = { staff: "Staff", admin: "Admin", super_admin: "Super admin" };
+  const MAX_IMAGES = 3;
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const safeImg = u => (typeof u === "string" && u.startsWith("data:image/")) ? u : "";
+  const money = n => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(Number(n) || 0);
+  const fmtDate = iso => { try { return new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" }); } catch (e) { return ""; } };
+
+  async function api(path, opts = {}) {
+    const init = { method: opts.method || "GET", credentials: "same-origin", headers: {} };
+    if (init.method !== "GET") { init.headers["content-type"] = "application/json"; init.body = JSON.stringify(opts.body ?? {}); }
+    let res;
+    try { res = await fetch("/api/" + path, init); }
+    catch (e) { throw new Error("Can't reach the server. Check your connection and try again."); }
+    let data = {};
+    try { data = await res.json(); } catch (e) {}
+    if (!res.ok) { const err = new Error(data.error || "Something went wrong. Please try again."); err.status = res.status; throw err; }
+    return data;
+  }
+
+  /* ---------- state ---------- */
+  const S = { user: null, setupRequired: false, products: [], enquiries: [], users: [], filters: { q: "", type: "", style: "", size: "", max: 0 }, current: null, editing: null, images: [], confirmFn: null, pwUser: null, sub: "products", poll: null };
+  const can = min => !!S.user && ROLE_RANK[S.user.role] >= ROLE_RANK[min];
+
+  /* ---------- boot ---------- */
+  async function boot() {
+    wire();
+    await refreshSession();
+    await loadProducts();
+    await refreshAdmin();
+    route();
+    S.poll = setInterval(() => { if (S.user) refreshAdmin(); }, 30000);
+  }
+
+  async function refreshSession() {
+    try {
+      const st = await api("auth/status");
+      S.user = st.user; S.setupRequired = st.setupRequired;
+    } catch (e) { S.user = null; notice(e.message, true); }
+  }
+
+  async function loadProducts() {
+    try {
+      const d = can("staff") ? await api("admin/products") : await api("products");
+      S.products = d.products;
+    } catch (e) { notice(e.message, true); }
+    renderShop(); renderAdmin();
+  }
+
+  async function refreshAdmin() {
+    if (!S.user) { renderAdmin(); return; }
+    try {
+      if (can("staff")) {
+        const d = await api("admin/enquiries");
+        S.enquiries = d.enquiries;
+        await loadProducts();
+      }
+      if (can("super_admin")) {
+        const u = await api("admin/users");
+        S.users = u.users;
+      }
+    } catch (e) {
+      if (e.status === 401) { S.user = null; toast("Your session has ended. Please sign in again."); }
+      else notice(e.message, true);
+    }
+    renderAdmin();
+  }
+
+  /* ---------- storefront ---------- */
+  function filtered() {
+    const f = S.filters;
+    return S.products.filter(p => p.active !== false
+      && (!f.type || p.type === f.type)
+      && (!f.style || p.style === f.style)
+      && (!f.size || (p.sizes || []).includes(f.size))
+      && (!f.max || (Number(p.price) || 0) <= f.max)
+      && (!f.q || `${p.name} ${p.description || ""} ${p.type} ${p.style}`.toLowerCase().includes(f.q)));
+  }
+
+  function renderShop() {
+    syncPrice();
+    const list = filtered();
+    $("count").textContent = `${list.length} garment${list.length === 1 ? "" : "s"} found`;
+    $("grid").innerHTML = list.map((p, i) => `
+      <article class="card" style="animation-delay:${Math.min(i * 60, 480)}ms">
+        <div class="img" data-open="${esc(p.id)}" role="button" tabindex="0" aria-label="View details for ${esc(p.name)}">
+          <img src="${safeImg((p.images || [])[0])}" alt="${esc(p.name)}" loading="lazy">
+        </div>
+        <div class="body">
+          <div class="meta">${esc(p.type)} · ${esc(p.style)}${p.featured ? ' · <span class="chip" style="margin:0">Featured</span>' : ""}</div>
+          <h3>${esc(p.name)}</h3>
+          <div>${(p.sizes || []).map(s => `<span class="chip">${esc(s)}</span>`).join("")}</div>
+          <div class="foot"><span class="price">${money(p.price)}</span><button class="btn accent sm" data-interest="${esc(p.id)}">I'm interested</button></div>
+        </div>
+      </article>`).join("") || `<div class="empty">No garments match these filters. Try clearing one.</div>`;
+  }
+
+  function syncPrice() {
+    const sl = $("fprice");
+    const top = Math.max(1000, Math.ceil(Math.max(0, ...S.products.map(p => Number(p.price) || 0)) / 500) * 500);
+    const wasTop = !sl.max || Number(sl.value) >= Number(sl.max);
+    sl.max = top;
+    if (wasTop) sl.value = top;
+    S.filters.max = Number(sl.value);
+    $("fpriceVal").textContent = money(sl.value);
+  }
+
+  function openProduct(id) {
+    const p = S.products.find(x => x.id === id); if (!p) return;
+    S.current = p;
+    $("dpBody").innerHTML = `
+      <button class="x" data-close aria-label="Close">×</button>
+      <div class="gallery">${(p.images || []).map(u => `<img src="${safeImg(u)}" alt="${esc(p.name)}">`).join("")}</div>
+      <div class="meta" style="margin-top:16px">${esc(p.type)} · ${esc(p.style)}</div>
+      <h2 style="font-size:30px;margin:4px 0 6px">${esc(p.name)}</h2>
+      <div class="price" style="font-size:22px">${money(p.price)}</div>
+      <p style="margin:14px 0">${esc(p.description || "")}</p>
+      <h3 style="font-size:16px;margin:16px 0 8px;font-family:Inter,sans-serif">Available sizes</h3>
+      <div class="sizes">${(p.sizes || []).map(s => `<span class="size-pill">${esc(s)}</span>`).join("")}</div>
+      <div style="margin-top:22px;display:flex;justify-content:flex-end"><button class="btn accent" data-interest="${esc(p.id)}">I'm interested</button></div>`;
+    $("dlgProduct").showModal();
+  }
+
+  function openInterest(id) {
+    const p = S.products.find(x => x.id === id); if (!p) return;
+    S.current = p;
+    $("iProduct").textContent = `${p.name} · ${money(p.price)}`;
+    $("iSize").innerHTML = `<option value="">No preference</option>` + (p.sizes || []).map(s => `<option>${esc(s)}</option>`).join("");
+    $("iName").value = ""; $("iPhone").value = ""; $("iConsent").checked = false;
+    setErrs({ iName: "", iPhone: "", iConsent: "" });
+    $("dlgInterest").showModal();
+    setTimeout(() => $("iName").focus(), 60);
+  }
+
+  const validName = v => { v = v.trim(); if (v.length < 2 || v.length > 60) return "Please enter 2 to 60 characters."; if (!/^[\p{L}][\p{L}\s.'-]*$/u.test(v)) return "Use letters, spaces, dots, apostrophes or hyphens only."; return ""; };
+  const validPhone = v => /^(\+91)?[6-9]\d{9}$/.test(v.replace(/[\s()-]/g, "")) ? "" : "Enter a valid 10-digit mobile number, optionally with +91.";
+
+  function setErrs(map) {
+    for (const [id, msg] of Object.entries(map)) {
+      const el = $(id + "Err"); if (el) el.textContent = msg || "";
+      const inp = $(id); if (inp && inp.classList) inp.classList.toggle("invalid", !!msg);
+    }
+  }
+
+  async function sendEnquiry(e) {
+    e.preventDefault();
+    const errs = { iName: validName($("iName").value), iPhone: validPhone($("iPhone").value), iConsent: $("iConsent").checked ? "" : "Please tick the box to continue." };
+    setErrs(errs);
+    if (Object.values(errs).some(Boolean)) return;
+    const btn = $("iSubmit"); btn.disabled = true; btn.textContent = "Sending…";
+    try {
+      await api("enquiries", { method: "POST", body: { productId: S.current.id, size: $("iSize").value, name: $("iName").value.trim(), phone: $("iPhone").value.trim(), consent: true } });
+      $("dlgInterest").close();
+      toast("Thank you! Our team will contact you shortly.");
+    } catch (err) { toast(err.message); }
+    finally { btn.disabled = false; btn.textContent = "Send my enquiry"; }
+  }
+
+  /* ---------- admin: auth ---------- */
+  function renderAdmin() {
+    const onAdmin = location.hash === "#admin";
+    $("admin").classList.toggle("hidden", !onAdmin);
+    if (!onAdmin) return;
+    const signedIn = !!S.user;
+    $("authBox").classList.toggle("hidden", signedIn);
+    $("console").classList.toggle("hidden", !signedIn);
+    $("loginCard").classList.toggle("hidden", S.setupRequired);
+    $("setupCard").classList.toggle("hidden", !S.setupRequired);
+    if (!signedIn) return;
+
+    $("whoami").textContent = `${S.user.name} · ${ROLE_LABEL[S.user.role]}`;
+    $("usersTab").classList.toggle("hidden", !can("super_admin"));
+    $("addBtn").classList.toggle("hidden", !can("admin"));
+    $("seedBtn").classList.toggle("hidden", !can("admin"));
+    $("clearSmp").classList.toggle("hidden", !can("admin"));
+    $("prodHint").textContent = can("admin") ? "Changes appear on the shop immediately." : "You can view garments. Ask an admin to make changes.";
+    showSub(S.sub);
+
+    $("stTotal").textContent = S.products.length;
+    $("stEnq").textContent = S.enquiries.length;
+    $("stNew").textContent = S.enquiries.filter(e => e.status === "New").length;
+
+    $("pRows").innerHTML = S.products.map(p => `
+      <tr>
+        <td>${safeImg((p.images || [])[0]) ? `<img class="thumb" src="${safeImg(p.images[0])}" alt="">` : ""}</td>
+        <td><b>${esc(p.name)}</b><div class="meta">${esc(p.type)} · ${esc(p.style)}</div></td>
+        <td>${(p.sizes || []).map(s => `<span class="chip">${esc(s)}</span>`).join("")}</td>
+        <td>${money(p.price)}</td>
+        <td><span class="chip ${p.active === false ? "pill-off" : "pill-ok"}">${p.active === false ? "Hidden" : "Live"}</span></td>
+        <td>${can("admin") ? `<div class="row-actions"><button class="btn ghost sm" data-edit="${esc(p.id)}">Edit</button><button class="btn ghost sm" data-del="${esc(p.id)}">Delete</button></div>` : ""}</td>
+      </tr>`).join("") || `<tr><td colspan="6" class="meta" style="padding:26px">No garments yet.</td></tr>`;
+
+    renderEnquiries();
+    renderUsers();
+  }
+
+  function showSub(v) {
+    S.sub = v;
+    document.querySelectorAll("[data-sub]").forEach(b => b.classList.toggle("on", b.dataset.sub === v));
+    $("subProducts").classList.toggle("hidden", v !== "products");
+    $("subEnquiries").classList.toggle("hidden", v !== "enquiries");
+    $("subUsers").classList.toggle("hidden", v !== "users");
+  }
+
+  function renderEnquiries() {
+    const f = $("eStatus").value;
+    const rows = S.enquiries.filter(e => !f || e.status === f);
+    $("eRows").innerHTML = rows.map(e => `
+      <tr>
+        <td>${esc(fmtDate(e.createdAt))}</td>
+        <td><b>${esc(e.name)}</b>${e.sample ? ' <span class="chip">Sample</span>' : ""}</td>
+        <td>${esc(e.phone)}</td>
+        <td>${esc(e.productName)}${e.size ? ` <span class="chip">Size ${esc(e.size)}</span>` : ""}</td>
+        <td><select class="input sel" data-status="${esc(e.id)}" aria-label="Status for ${esc(e.name)}">${["New", "Contacted", "Closed"].map(s => `<option ${s === e.status ? "selected" : ""}>${s}</option>`).join("")}</select></td>
+      </tr>`).join("") || `<tr><td colspan="5" class="meta" style="padding:26px">No enquiries yet.</td></tr>`;
+  }
+
+  function renderUsers() {
+    if (!can("super_admin")) return;
+    $("uRows").innerHTML = S.users.map(u => {
+      const me = u.id === S.user.id;
+      return `<tr>
+        <td><b>${esc(u.name)}</b>${me ? ' <span class="chip">You</span>' : ""}</td>
+        <td>${esc(u.email)}${u.username ? `<div class="meta">@${esc(u.username)}</div>` : ""}</td>
+        <td><select class="input sel" data-role="${esc(u.id)}" ${me ? "disabled" : ""}>${Object.keys(ROLE_LABEL).map(r => `<option value="${r}" ${r === u.role ? "selected" : ""}>${ROLE_LABEL[r]}</option>`).join("")}</select></td>
+        <td class="meta">${u.lastLoginAt ? esc(fmtDate(u.lastLoginAt)) : "Never"}</td>
+        <td><span class="chip ${u.isActive ? "pill-ok" : "pill-off"}">${u.isActive ? "Active" : "Disabled"}</span></td>
+        <td><div class="row-actions">
+          <button class="btn ghost sm" data-pw="${esc(u.id)}" data-who="${esc(u.name)}">Reset password</button>
+          ${me ? "" : `<button class="btn ghost sm" data-toggle="${esc(u.id)}">${u.isActive ? "Disable" : "Enable"}</button>`}
+        </div></td>
+      </tr>`;
+    }).join("") || `<tr><td colspan="6" class="meta" style="padding:26px">No users yet.</td></tr>`;
+  }
+
+  async function doLogin(e) {
+    e.preventDefault();
+    $("lErr").textContent = "";
+    const ident = $("lIdent").value.trim(), pass = $("lPass").value;
+    if (!ident || !pass) { $("lErr").textContent = "Enter your email or username and your password."; return; }
+    $("lBtn").disabled = true;
+    try {
+      const d = await api("auth/login", { method: "POST", body: { identifier: ident, password: pass } });
+      S.user = d.user; $("lPass").value = "";
+      await loadProducts(); await refreshAdmin();
+    } catch (err) { $("lErr").textContent = err.message; }
+    finally { $("lBtn").disabled = false; }
+  }
+
+  async function doSetup(e) {
+    e.preventDefault();
+    const b = { name: $("sName").value.trim(), email: $("sEmail").value.trim(), username: $("sUser").value.trim(), password: $("sPass").value, setupKey: $("sKey").value };
+    $("sErr").textContent = "";
+    $("sBtn").disabled = true;
+    try {
+      await api("auth/setup", { method: "POST", body: b });
+      toast("Super admin created. Please sign in.");
+      S.setupRequired = false;
+      $("sKey").value = ""; $("sPass").value = "";
+      renderAdmin();
+    } catch (err) { $("sErr").textContent = err.message; }
+    finally { $("sBtn").disabled = false; }
+  }
+
+  async function doLogout() {
+    try { await api("auth/logout", { method: "POST", body: {} }); } catch (e) {}
+    S.user = null; S.enquiries = []; S.users = [];
+    await loadProducts(); renderAdmin();
+    toast("You have signed out.");
+  }
+
+  /* ---------- admin: garments ---------- */
+  function openEdit(id) {
+    const p = id ? S.products.find(x => x.id === id) : null;
+    S.editing = p || null;
+    S.images = p ? (p.images || []).slice() : [];
+    $("pTitle").textContent = p ? "Edit garment" : "Add garment";
+    $("pName").value = p ? p.name : "";
+    $("pType").innerHTML = TYPES.map(t => `<option ${p && p.type === t ? "selected" : ""}>${t}</option>`).join("");
+    $("pStyle").innerHTML = STYLES.map(t => `<option ${p && p.style === t ? "selected" : ""}>${t}</option>`).join("");
+    $("pPrice").value = p ? p.price : "";
+    $("pDesc").value = p ? (p.description || "") : "";
+    $("pSizes").innerHTML = SIZES.map(s => `<label><input type="checkbox" name="size" value="${s}" ${p && (p.sizes || []).includes(s) ? "checked" : ""}> ${s}</label>`).join("");
+    $("pActive").checked = p ? p.active !== false : true;
+    $("pFeatured").checked = !!(p && p.featured);
+    $("pImgFile").value = "";
+    renderImgs();
+    setErrs({ pName: "", pType: "", pStyle: "", pPrice: "", pDesc: "", pSizes: "", pImg: "" });
+    $("dlgEdit").showModal();
+  }
+
+  function renderImgs() {
+    $("pImgs").innerHTML = S.images.map((u, i) => `<div><img src="${safeImg(u)}" alt="Photo ${i + 1}"><button type="button" data-rm="${i}" aria-label="Remove photo ${i + 1}">×</button></div>`).join("");
+  }
+
+  function compress(file) {
+    return new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onerror = reject;
+      r.onload = () => {
+        const img = new Image();
+        img.onerror = reject;
+        img.onload = () => {
+          const scale = Math.min(1, 600 / Math.max(img.width, img.height));
+          const c = document.createElement("canvas");
+          c.width = Math.max(1, Math.round(img.width * scale));
+          c.height = Math.max(1, Math.round(img.height * scale));
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          resolve(c.toDataURL("image/jpeg", 0.72));
+        };
+        img.src = r.result;
+      };
+      r.readAsDataURL(file);
+    });
+  }
+
+  async function onFiles(e) {
+    for (const f of [...e.target.files]) {
+      if (S.images.length >= MAX_IMAGES) { setErrs({ pImg: `Up to ${MAX_IMAGES} photos per garment.` }); break; }
+      if (!/^image\//.test(f.type)) { setErrs({ pImg: "Only image files can be added." }); continue; }
+      try { S.images.push(await compress(f)); }
+      catch (err) { setErrs({ pImg: "Couldn't read that image. Try a JPG or PNG." }); }
+    }
+    e.target.value = "";
+    renderImgs();
+  }
+
+  async function saveProduct(e) {
+    e.preventDefault();
+    const sizes = [...document.querySelectorAll("#pSizes input:checked")].map(x => x.value);
+    const body = {
+      name: $("pName").value.trim(), type: $("pType").value, style: $("pStyle").value,
+      price: Math.round(Number($("pPrice").value)), description: $("pDesc").value.trim(),
+      sizes, images: S.images.slice(), active: $("pActive").checked, featured: $("pFeatured").checked
+    };
+    const errs = {
+      pName: (body.name.length < 2 || body.name.length > 80) ? "Name must be 2 to 80 characters." : "",
+      pPrice: (body.price > 0 && body.price <= 1000000) ? "" : "Enter a whole-rupee price up to ₹10,00,000.",
+      pSizes: sizes.length ? "" : "Select at least one size.",
+      pImg: body.images.length ? "" : "Add at least one photo."
+    };
+    setErrs(errs);
+    if (Object.values(errs).some(Boolean)) return;
+    const btn = $("pSave"); btn.disabled = true;
+    try {
+      if (S.editing) await api("admin/products/" + S.editing.id, { method: "PUT", body });
+      else await api("admin/products", { method: "POST", body });
+      $("dlgEdit").close();
+      toast(S.editing ? "Garment updated" : "Garment added");
+      await loadProducts();
+    } catch (err) { toast(err.message); }
+    finally { btn.disabled = false; }
+  }
+
+  function askConfirm(text, fn) {
+    $("cfText").textContent = text;
+    S.confirmFn = fn;
+    $("dlgConfirm").showModal();
+  }
+
+  /* ---------- admin: users ---------- */
+  async function addUser(e) {
+    e.preventDefault();
+    $("uErr").textContent = "";
+    const body = { name: $("uName").value.trim(), email: $("uEmail").value.trim(), username: $("uUser").value.trim(), password: $("uPass").value, role: $("uRole").value };
+    try {
+      await api("admin/users", { method: "POST", body });
+      $("userForm").reset();
+      toast(`${body.name} added. Share the temporary password securely.`);
+      await refreshAdmin();
+    } catch (err) { $("uErr").textContent = err.message; }
+  }
+
+  /* ---------- toast & notice ---------- */
+  function toast(msg) {
+    const t = $("toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 4000);
+  }
+  function notice(msg, warn) {
+    const n = $("noticeBox"); n.textContent = msg;
+    n.classList.toggle("warn", !!warn); n.classList.remove("hidden");
+  }
+  function route() {
+    const onAdmin = location.hash === "#admin";
+    document.querySelectorAll(".tab[data-view]").forEach(b => b.classList.toggle("on", b.dataset.view === (onAdmin ? "admin" : "shop")));
+    $("shop").classList.toggle("hidden", onAdmin);
+    renderAdmin();
+    if (!onAdmin) renderShop();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  /* ---------- wiring ---------- */
+  function wire() {
+    const fill = (sel, first, list) => { sel.innerHTML = `<option value="">${first}</option>` + list.map(x => `<option>${esc(x)}</option>`).join(""); };
+    fill($("ftype"), "All types", TYPES); fill($("fstyle"), "All styles", STYLES); fill($("fsize"), "Any size", SIZES);
+    fill($("pType"), "", TYPES);
+    $("fq").addEventListener("input", e => { S.filters.q = e.target.value.trim().toLowerCase(); renderShop(); });
+    $("ftype").addEventListener("change", e => { S.filters.type = e.target.value; renderShop(); });
+    $("fstyle").addEventListener("change", e => { S.filters.style = e.target.value; renderShop(); });
+    $("fsize").addEventListener("change", e => { S.filters.size = e.target.value; renderShop(); });
+    $("fprice").addEventListener("input", e => { S.filters.max = Number(e.target.value); $("fpriceVal").textContent = money(e.target.value); renderShop(); });
+
+    document.querySelectorAll(".tab[data-view]").forEach(b => b.addEventListener("click", () => { location.hash = b.dataset.view === "admin" ? "admin" : ""; }));
+    window.addEventListener("hashchange", route);
+    document.querySelectorAll("[data-sub]").forEach(b => b.addEventListener("click", () => showSub(b.dataset.sub)));
+
+    $("grid").addEventListener("click", e => {
+      const i = e.target.closest("[data-interest]"); if (i) { openInterest(i.dataset.interest); return; }
+      const o = e.target.closest("[data-open]"); if (o) openProduct(o.dataset.open);
+    });
+    $("grid").addEventListener("keydown", e => {
+      if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-open]")) { e.preventDefault(); openProduct(e.target.dataset.open); }
+    });
+    $("dlgProduct").addEventListener("click", e => {
+      const b = e.target.closest("[data-interest]");
+      if (b) { $("dlgProduct").close(); openInterest(b.dataset.interest); }
+    });
+    document.querySelectorAll("dialog").forEach(d => d.addEventListener("click", e => { if (e.target === d || e.target.closest("[data-close]")) d.close(); }));
+
+    $("iForm").addEventListener("submit", sendEnquiry);
+    $("loginForm").addEventListener("submit", doLogin);
+    $("setupForm").addEventListener("submit", doSetup);
+    $("signOut").addEventListener("click", doLogout);
+    $("pForm").addEventListener("submit", saveProduct);
+    $("pImgFile").addEventListener("change", onFiles);
+    $("pImgs").addEventListener("click", e => { const b = e.target.closest("[data-rm]"); if (b) { S.images.splice(Number(b.dataset.rm), 1); renderImgs(); } });
+
+    $("addBtn").addEventListener("click", () => openEdit(null));
+    $("seedBtn").addEventListener("click", async () => {
+      try { await api("admin/samples/load", { method: "POST", body: {} }); toast("Sample garments and enquiries loaded"); await loadProducts(); await refreshAdmin(); }
+      catch (err) { toast(err.message); }
+    });
+    $("clearSmp").addEventListener("click", async () => {
+      try { await api("admin/samples/clear", { method: "POST", body: {} }); toast("Sample enquiries removed"); await refreshAdmin(); }
+      catch (err) { toast(err.message); }
+    });
+    $("pRows").addEventListener("click", e => {
+      const ed = e.target.closest("[data-edit]"), dl = e.target.closest("[data-del]");
+      if (ed) openEdit(ed.dataset.edit);
+      if (dl) {
+        const p = S.products.find(x => x.id === dl.dataset.del); if (!p) return;
+        askConfirm(`Delete "${p.name}"? This can't be undone.`, async () => {
+          await api("admin/products/" + p.id, { method: "DELETE" });
+          toast("Garment deleted"); await loadProducts();
+        });
+      }
+    });
+
+    $("eStatus").addEventListener("change", renderEnquiries);
+    $("eRows").addEventListener("change", async e => {
+      const sel = e.target.closest("select[data-status]"); if (!sel) return;
+      try {
+        await api("admin/enquiries/" + sel.dataset.status, { method: "PATCH", body: { status: sel.value } });
+        toast("Status updated");
+        const row = S.enquiries.find(x => x.id === sel.dataset.status); if (row) row.status = sel.value;
+        renderAdmin();
+      } catch (err) { toast(err.message); }
+    });
+    $("csvBtn").addEventListener("click", async () => {
+      const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const f = $("eStatus").value;
+      const rows = [["Received", "Name", "Phone", "Garment", "Size", "Status"]]
+        .concat(S.enquiries.filter(e => !f || e.status === f).map(e => [fmtDate(e.createdAt), e.name, e.phone, e.productName, e.size || "", e.status]));
+      try { await navigator.clipboard.writeText(rows.map(r => r.map(q).join(",")).join("\n")); toast("CSV copied. Paste it into Excel or Sheets."); }
+      catch (err) { toast("Copying is blocked here. Select the table and copy it instead."); }
+    });
+
+    $("userForm").addEventListener("submit", addUser);
+    $("uRows").addEventListener("change", async e => {
+      const sel = e.target.closest("select[data-role]"); if (!sel) return;
+      try { await api("admin/users/" + sel.dataset.role, { method: "PATCH", body: { role: sel.value } }); toast("Role updated"); await refreshAdmin(); }
+      catch (err) { toast(err.message); await refreshAdmin(); }
+    });
+    $("uRows").addEventListener("click", async e => {
+      const pw = e.target.closest("[data-pw]"), tg = e.target.closest("[data-toggle]");
+      if (pw) { S.pwUser = pw.dataset.pw; $("pwWho").textContent = `New password for ${pw.dataset.who}.`; $("pwNew").value = ""; setErrs({ pw: "" }); $("dlgPw").showModal(); }
+      if (tg) {
+        const u = S.users.find(x => x.id === tg.dataset.toggle); if (!u) return;
+        askConfirm(`${u.isActive ? "Disable" : "Enable"} ${u.name}?${u.isActive ? " They will be signed out immediately." : ""}`, async () => {
+          await api("admin/users/" + u.id, { method: "PATCH", body: { isActive: !u.isActive } });
+          toast("Account updated"); await refreshAdmin();
+        });
+      }
+    });
+    $("pwSave").addEventListener("click", async () => {
+      const pw = $("pwNew").value;
+      if (pw.length < 10) { $("pwErr").textContent = "Use at least 10 characters."; return; }
+      try {
+        await api("admin/users/" + S.pwUser, { method: "PATCH", body: { password: pw } });
+        $("dlgPw").close(); toast("Password updated. They will need to sign in again.");
+        await refreshAdmin();
+      } catch (err) { $("pwErr").textContent = err.message; }
+    });
+
+    $("cfOk").addEventListener("click", async () => {
+      const fn = S.confirmFn; S.confirmFn = null;
+      $("dlgConfirm").close();
+      if (fn) { try { await fn(); } catch (err) { toast(err.message); } }
+    });
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>

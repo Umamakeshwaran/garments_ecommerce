@@ -1,0 +1,9 @@
+name = "garments-ecommerce"
+pages_build_output_dir = "public"
+compatibility_date = "2026-01-01"
+
+# Bind the D1 database as DB (also set under Settings > Functions > D1 bindings in the Pages dashboard).
+[[d1_databases]]
+binding = "DB"
+database_name = "garments-db"
+database_id = "c7100ebb-bed6-4aac-aa8c-88dc4e83c792"
