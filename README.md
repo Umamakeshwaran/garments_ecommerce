@@ -8,28 +8,29 @@ Storefront and admin console for a garments business.
   - **Admin**: add, edit and remove garments, and load or clear sample data.
   - **Staff**: view enquiries and update their status. Can view garments, but not change them.
 
-Stack: Cloudflare Pages (static `public/` plus Pages Functions in `functions/api/`), and a D1 database (`garments-db`) for products, enquiries, users and sessions.
+Stack: a Cloudflare Worker with static assets (`public/`) and the API, plus a D1 database (`garments-db`) for products, enquiries, users and sessions.
 
 ## Files
 
 | Path | Purpose |
 | --- | --- |
 | `public/index.html` | Storefront and admin UI |
+| `src/index.js` | Worker entry: routes `/api/*` to the API, serves the rest from `public/` |
 | `functions/api/[[path]].js` | API: products, enquiries, sign-in, users |
 | `schema.sql` | D1 tables |
-| `wrangler.toml` | Pages config and D1 binding |
+| `wrangler.toml` | Worker config: static assets and D1 binding |
 
-## One-time setup
+## One-time setup (Cloudflare Workers with static assets)
 
-1. **Connect the repo to Cloudflare Pages.** Workers & Pages > Create > Pages > Connect to Git > select `garments_ecommerce`.
-   - Framework preset: None.
+1. **Create the Worker from Git.** Workers & Pages > Create application > From Git repository > select `garments_ecommerce`.
    - Build command: leave empty.
-   - Build output directory: `public`.
-2. **Bind the database.** In the Pages project: Settings > Bindings (or Functions) > Add > D1 database. Variable name: `DB`. Database: `garments-db`. Save.
+   - Deploy command: `npx wrangler deploy` (the default).
+   - Worker name: `garments-ecommerce`.
+2. **Bindings.** `wrangler.toml` already binds `garments-db` as `DB` and serves `public/` as static assets, so nothing needs adding by hand. If the dashboard shows the binding as missing after the first deploy, add a D1 binding with variable name `DB` and database `garments-db` under Settings > Bindings.
 3. **Add the setup key.** Settings > Variables and Secrets > Add > name `SETUP_KEY`, type Secret, value: a long random string you keep safe. Redeploy afterwards.
-4. **Deploy.** Pages builds automatically on each push to `main`.
-5. **Create the first super admin.** Open the site, go to Admin. The "First-time setup" form appears because there are no users yet. Enter your name, email, optional username, a password of at least 10 characters, and the `SETUP_KEY`. This works only once. After that, sign in with email or username.
-6. **Add admins and staff.** As super admin, open the Users tab and add each person with a temporary password. Share the password securely, and ask them to change it through you (the Users tab has Reset password).
+4. **Deploy.** Each push to `main` redeploys automatically.
+5. **Create the first super admin.** Open `/#admin`. The "First-time setup" form appears because there are no users yet. Enter your name, email, optional username, a password of at least 10 characters, and the `SETUP_KEY`. This works only once. After that, sign in with email or username.
+6. **Add admins and staff.** As super admin, open the Users tab and add each person with a temporary password. Share the password securely, and use Reset password in the Users tab if needed.
 
 Until step 3 is set, the setup form refuses to create an account, so nobody can claim the super admin role by accident.
 
