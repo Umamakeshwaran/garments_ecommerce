@@ -46,28 +46,91 @@ header.top{position:sticky;top:0;z-index:20;backdrop-filter:blur(10px);-webkit-b
 .tab{border:0;background:transparent;padding:8px 14px;border-radius:999px;font-weight:600;color:var(--muted);transition:background .25s,color .25s}
 .tab:hover{color:var(--ink)}
 .tab.on{background:var(--ink);color:#fff}
-.hero{position:relative;overflow:hidden;padding:76px 0 60px;background:linear-gradient(120deg,#f2dcc6,#f7f3ec 40%,#d3e8e3 70%,#f2dcc6);background-size:300% 300%;animation:drift 16s ease infinite}
-@keyframes drift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
-.blob{position:absolute;border-radius:50%;filter:blur(42px);opacity:.5;animation:float 9s ease-in-out infinite;pointer-events:none}
-@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-22px)}}
-.hero-in{position:relative;animation:fadeUp .9s ease both}
-.hero h1{font-size:clamp(34px,6vw,60px);max-width:15ch;margin:10px 0 14px}
-.hero p{color:var(--muted);max-width:54ch;font-size:17px;margin:0 0 24px}
-.eyebrow{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
-.filters{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1.5fr;gap:10px;align-items:end;margin:30px 0 16px;background:var(--card);padding:14px;border-radius:var(--r);box-shadow:var(--shadow);border:1px solid var(--line)}
-@media(max-width:900px){.filters{grid-template-columns:1fr 1fr}}
+.hero{position:relative;overflow:hidden;padding:84px 0 0;background:radial-gradient(1200px 500px at 85% -10%,#f6d7b8 0%,transparent 60%),radial-gradient(900px 480px at -10% 110%,#bfe3da 0%,transparent 60%),#f7f3ec}
+.hero::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(28,26,23,.09) 1px,transparent 1px);background-size:22px 22px;-webkit-mask-image:linear-gradient(#000,transparent 85%);mask-image:linear-gradient(#000,transparent 85%);pointer-events:none}
+.blob{position:absolute;border-radius:50%;filter:blur(48px);opacity:.55;animation:float 9s ease-in-out infinite;pointer-events:none}
+@keyframes float{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(18px,-26px) scale(1.06)}}
+.thread{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.thread path{fill:none;stroke:var(--accent);stroke-width:1.4;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;opacity:.55;animation:draw 3.2s cubic-bezier(.6,.1,.2,1) .3s forwards}
+.thread path.t2{stroke:#2f7d6b;animation-delay:.9s;opacity:.45}
+@keyframes draw{to{stroke-dashoffset:0}}
+.hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:1.25fr 1fr;gap:40px;align-items:center;padding-bottom:64px}
+@media(max-width:860px){.hero-grid{grid-template-columns:1fr;padding-bottom:40px}.hero-art{display:none}}
+.hero-in{animation:fadeUp .9s ease both}
+.hero h1{font-size:clamp(40px,6.4vw,76px);max-width:12ch;margin:12px 0 18px;letter-spacing:-.01em}
+.hero h1 .w{display:inline-block;opacity:0;transform:translateY(.35em) rotate(3deg);animation:wordIn .8s cubic-bezier(.2,.8,.2,1) forwards}
+.hero h1 .w:nth-child(1){animation-delay:.15s}.hero h1 .w:nth-child(2){animation-delay:.27s}.hero h1 .w:nth-child(3){animation-delay:.39s}.hero h1 .w:nth-child(4){animation-delay:.51s}.hero h1 .w:nth-child(5){animation-delay:.63s}
+@keyframes wordIn{to{opacity:1;transform:none}}
+.hero h1 .grad{font-style:italic;background:linear-gradient(90deg,var(--accent),#e0884f,#2f7d6b,var(--accent));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:wordIn .8s cubic-bezier(.2,.8,.2,1) .39s forwards,shine 6s linear 1.2s infinite}
+@keyframes shine{from{background-position:0% 50%}to{background-position:300% 50%}}
+.hero p{color:var(--muted);max-width:52ch;font-size:17px;margin:0 0 26px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:12.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.eyebrow::before{content:"";width:28px;height:2px;background:currentColor;border-radius:2px;transform-origin:left;animation:grow .9s ease .1s both}
+@keyframes grow{from{transform:scaleX(0)}to{transform:none}}
+.hero-art{position:relative;height:420px;display:grid;place-items:center;animation:fadeUp 1s ease .3s both}
+.tagc{position:relative;width:250px;height:330px;border-radius:26px;background:linear-gradient(160deg,#fff,#f3ebdf);box-shadow:0 30px 60px -28px rgba(60,40,20,.5);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transform:rotate(-4deg);animation:sway 6s ease-in-out infinite;transform-origin:50% -40px}
+@keyframes sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(3deg)}}
+.tagc::before{content:"";position:absolute;top:-70px;left:50%;width:2px;height:70px;background:repeating-linear-gradient(#b9ad9b 0 6px,transparent 6px 10px);transform:translateX(-50%)}
+.tagc .hole{position:absolute;top:18px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--bg);box-shadow:inset 0 1px 3px rgba(0,0,0,.25)}
+.tagc .big{font-family:"Playfair Display",serif;font-size:58px;font-style:italic;color:var(--accent);line-height:1}
+.tagc .small{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.tagc .line{width:120px;height:1px;background:var(--line)}
+.ring{position:absolute;width:380px;height:380px;border-radius:50%;border:1.5px dashed rgba(180,83,42,.4);animation:spin 40s linear infinite}
+.ring::after{content:"";position:absolute;top:-6px;left:50%;width:11px;height:11px;margin-left:-5.5px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 6px rgba(180,83,42,.15)}
+.badge{position:absolute;background:#fff;border:1px solid var(--line);border-radius:999px;padding:9px 14px;font-size:13px;font-weight:600;box-shadow:0 12px 24px -14px rgba(0,0,0,.35);white-space:nowrap;animation:bob 5s ease-in-out infinite}
+.badge.b1{top:40px;right:-10px}.badge.b2{bottom:70px;left:-14px;animation-delay:-2s}.badge.b3{top:200px;right:-30px;animation-delay:-3.5s}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ticker{position:relative;z-index:1;overflow:hidden;background:var(--ink);color:#f7f3ec;padding:16px 0;transform:rotate(-1.2deg);margin:0 -20px;box-shadow:0 14px 30px -18px rgba(0,0,0,.6)}
+.ticker .track{display:flex;width:max-content;animation:marquee 26s linear infinite}
+.ticker span{font-family:"Playfair Display",serif;font-size:22px;font-style:italic;padding:0 22px;white-space:nowrap}
+.ticker i{display:inline-block;width:8px;height:8px;margin:auto 0;border-radius:50%;background:#e0884f;align-self:center}
+@keyframes marquee{to{transform:translateX(-50%)}}
+.filters{position:sticky;top:72px;z-index:15;display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1.5fr;gap:12px;align-items:end;margin:44px 0 18px;background:rgba(255,255,255,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:16px;border-radius:20px;box-shadow:var(--shadow);border:1px solid var(--line);transition:box-shadow .3s}
+@media(max-width:900px){.filters{grid-template-columns:1fr 1fr;position:static}}
 .filters .field{margin:0}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:18px;padding-bottom:70px}
-.card{background:var(--card);border-radius:var(--r);overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column;animation:fadeUp .6s ease both;transition:transform .35s ease,box-shadow .35s ease}
-.card:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
-.card .img{aspect-ratio:4/5;background:#ece6dc;overflow:hidden;cursor:pointer}
-.card .img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s ease}
-.card:hover .img img{transform:scale(1.05)}
-.card .body{padding:14px 14px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
-.card h3{font-size:18px}
-.price{font-weight:700;font-size:17px}
-.card .foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;flex-wrap:wrap}
+.filters .input{border-radius:999px;background:#fbf8f3}
+.filters input[type=range]{accent-color:var(--accent);width:100%;margin:8px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px;padding-bottom:90px}
+.card{position:relative;background:#fff;border-radius:22px;overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column;--mx:50%;--my:50%;animation:fadeUp .7s cubic-bezier(.2,.8,.2,1) both;transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s ease}
+.card:hover{transform:translateY(-6px);box-shadow:0 30px 50px -28px rgba(60,40,20,.45)}
+.card::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(320px circle at var(--mx) var(--my),rgba(255,255,255,.5),transparent 55%)}
+.card:hover::before{opacity:1}
+.card::after{content:"";position:absolute;inset:9px;z-index:4;border:1.5px dashed rgba(180,83,42,.4);border-radius:15px;pointer-events:none;opacity:0;transform:scale(.96);transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1)}
+.card:hover::after{opacity:1;transform:none}
+.card .img{position:relative;aspect-ratio:4/5;background:linear-gradient(160deg,#efe7da,#e3d8c8);overflow:hidden;cursor:pointer}
+.card .img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1s cubic-bezier(.2,.8,.2,1)}
+.card:hover .img img{transform:scale(1.08) rotate(.4deg)}
+.card .img .view{position:absolute;left:14px;right:14px;bottom:14px;z-index:2;background:rgba(28,26,23,.88);color:#fff;border-radius:999px;padding:10px;text-align:center;font-size:13px;font-weight:600;transform:translateY(180%);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.card:hover .img .view{transform:none}
+.card .num{position:absolute;top:14px;left:14px;z-index:2;font-family:"Playfair Display",serif;font-style:italic;font-size:15px;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.35)}
+.ribbon{position:absolute;top:18px;right:-40px;z-index:2;background:var(--accent);color:#fff;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:6px 46px;transform:rotate(38deg);box-shadow:0 6px 14px -6px rgba(0,0,0,.4)}
+.card .body{padding:16px 16px 18px;display:flex;flex-direction:column;gap:9px;flex:1}
+.card h3{font-size:20px}
+.card .kicker{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.price{font-weight:700;font-size:17px;background:var(--ink);color:#fff;padding:5px 11px;border-radius:10px;display:inline-block;transform:rotate(-2deg);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.card:hover .price{transform:rotate(0) scale(1.05)}
+.card .chip{background:transparent;border:1px solid var(--line);color:var(--muted);font-size:11.5px;padding:2px 8px;margin:2px 3px 2px 0}
+.card .foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;flex-wrap:wrap;padding-top:6px}
 .empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:56px 0}
+.pd{display:grid;grid-template-columns:1.05fr 1fr;gap:28px;align-items:start}
+@media(max-width:720px){.pd{grid-template-columns:1fr;gap:18px}}
+.pd-media .gallery{position:relative;border-radius:18px;overflow:hidden;background:#efe7da;box-shadow:inset 0 0 0 1px var(--line)}
+.pd-media .gallery>img{border-radius:0}
+.pd-info{display:flex;flex-direction:column;gap:6px;padding-top:6px}
+.pd-info>*{animation:fadeUp .6s cubic-bezier(.2,.8,.2,1) both}
+.pd-info>.kicker{animation-delay:.05s}.pd-info>.pd-title{animation-delay:.12s}.pd-info>.pd-price{animation-delay:.19s}
+.pd-info>.pd-desc{animation-delay:.26s}.pd-info>.pd-h{animation-delay:.32s}.pd-info>.sizes{animation-delay:.36s}.pd-info>.pd-cta{animation-delay:.44s}
+.pd-title{font-size:34px;margin:4px 0 2px}
+.pd-price{align-self:flex-start;font-size:20px;margin:6px 0 4px}
+.pd-desc{margin:10px 0 14px;color:#3b362f;line-height:1.6}
+.pd-h{font-family:Inter,sans-serif;font-size:14px;margin:6px 0 8px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.size-pill{animation:pop .45s cubic-bezier(.2,.8,.2,1) both;transition:transform .25s,background .25s,color .25s;cursor:default}
+.size-pill:hover{transform:translateY(-2px);background:var(--ink);color:#fff;border-color:var(--ink)}
+.pd-cta{margin-top:20px}
+.pd-cta .btn{width:100%;padding:14px 18px;font-size:15px}
+
 @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 @keyframes pop{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
@@ -133,14 +196,40 @@ tbody tr:hover{background:#faf6ef}
   <!-- STOREFRONT -->
   <section id="shop">
     <div class="hero">
-      <div class="blob" style="width:280px;height:280px;background:#e9b98f;top:-80px;right:6%"></div>
-      <div class="blob" style="width:200px;height:200px;background:#9fd0c7;bottom:-60px;left:3%;animation-delay:-4s"></div>
-      <div class="wrap hero-in">
-        <div class="eyebrow">New season · made to fit</div>
-        <h1>Everyday garments, tailored for you.</h1>
-        <p>Shirts, kurtas, trousers, dresses and outerwear. Found something you like? Tap <b>I'm interested</b> and our team will get back to you.</p>
-        <a href="#catalog" class="btn accent">Browse the collection</a>
+      <svg class="thread" viewBox="0 0 1440 620" preserveAspectRatio="none" aria-hidden="true">
+        <path pathLength="1" d="M-40 420 C 180 120, 380 540, 600 300 S 980 60, 1480 240"/>
+        <path pathLength="1" class="t2" d="M-40 520 C 260 300, 460 660, 700 430 S 1040 230, 1480 400"/>
+      </svg>
+      <div class="blob" style="width:300px;height:300px;background:#e9b98f;top:-90px;right:4%"></div>
+      <div class="blob" style="width:220px;height:220px;background:#9fd0c7;bottom:-70px;left:2%;animation-delay:-4s"></div>
+      <div class="wrap hero-grid">
+        <div class="hero-in">
+          <div class="eyebrow">New season · made to fit</div>
+          <h1><span class="w">Everyday</span> <span class="w">garments,</span> <span class="w grad">tailored</span> <span class="w">for you.</span></h1>
+          <p>Shirts, kurtas, trousers, dresses and outerwear. Found something you like? Tap <b>I'm interested</b> and our team will get back to you.</p>
+          <div class="cta">
+            <a href="#catalog" class="btn accent">Browse the collection</a>
+            <a href="#catalog" class="btn ghost">See featured</a>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="ring"></div>
+          <div class="tagc">
+            <span class="hole"></span>
+            <div class="small" style="margin-top:20px">Threadline</div>
+            <div class="big">Fit</div>
+            <div class="line"></div>
+            <div class="small">Sizes XS – XXL</div>
+          </div>
+          <span class="badge b1">Enquire in 30 seconds</span>
+          <span class="badge b2">Personal follow-up</span>
+          <span class="badge b3">Sizes on every piece</span>
+        </div>
       </div>
+      <div class="ticker" aria-hidden="true"><div class="track">
+        <span>Shirts</span><i></i><span>Kurtas</span><i></i><span>Trousers</span><i></i><span>Dresses</span><i></i><span>Outerwear</span><i></i><span>Activewear</span><i></i>
+        <span>Shirts</span><i></i><span>Kurtas</span><i></i><span>Trousers</span><i></i><span>Dresses</span><i></i><span>Outerwear</span><i></i><span>Activewear</span><i></i>
+      </div></div>
     </div>
     <div class="wrap" id="catalog">
       <div class="filters" role="search">
@@ -388,6 +477,12 @@ tbody tr:hover{background:#faf6ef}
   /* ---------- boot ---------- */
   async function boot() {
     wire();
+    $("grid").addEventListener("pointermove", e => {
+      const c = e.target.closest(".card"); if (!c) return;
+      const r = c.getBoundingClientRect();
+      c.style.setProperty("--mx", (e.clientX - r.left) + "px");
+      c.style.setProperty("--my", (e.clientY - r.top) + "px");
+    });
     await refreshSession();
     await loadProducts();
     await refreshAdmin();
@@ -445,12 +540,15 @@ tbody tr:hover{background:#faf6ef}
     const list = filtered();
     $("count").textContent = `${list.length} garment${list.length === 1 ? "" : "s"} found`;
     $("grid").innerHTML = list.map((p, i) => `
-      <article class="card" style="animation-delay:${Math.min(i * 60, 480)}ms">
+      <article class="card" style="animation-delay:${Math.min(i * 70, 560)}ms">
         <div class="img" data-open="${esc(p.id)}" role="button" tabindex="0" aria-label="View details for ${esc(p.name)}">
           <img src="${safeImg((p.images || [])[0])}" alt="${esc(p.name)}" loading="lazy">
+          <span class="num">${String(i + 1).padStart(2, "0")}</span>
+          ${p.featured ? '<span class="ribbon">Featured</span>' : ""}
+          <span class="view">View details →</span>
         </div>
         <div class="body">
-          <div class="meta">${esc(p.type)} · ${esc(p.style)}${p.featured ? ' · <span class="chip" style="margin:0">Featured</span>' : ""}</div>
+          <div class="kicker">${esc(p.type)} · ${esc(p.style)}</div>
           <h3>${esc(p.name)}</h3>
           <div>${(p.sizes || []).map(s => `<span class="chip">${esc(s)}</span>`).join("")}</div>
           <div class="foot"><span class="price">${money(p.price)}</span><button class="btn accent sm" data-interest="${esc(p.id)}">I'm interested</button></div>
@@ -473,14 +571,20 @@ tbody tr:hover{background:#faf6ef}
     S.current = p;
     $("dpBody").innerHTML = `
       <button class="x" data-close aria-label="Close">×</button>
-      <div class="gallery">${(p.images || []).map(u => `<img src="${safeImg(u)}" alt="${esc(p.name)}">`).join("")}</div>
-      <div class="meta" style="margin-top:16px">${esc(p.type)} · ${esc(p.style)}</div>
-      <h2 style="font-size:30px;margin:4px 0 6px">${esc(p.name)}</h2>
-      <div class="price" style="font-size:22px">${money(p.price)}</div>
-      <p style="margin:14px 0">${esc(p.description || "")}</p>
-      <h3 style="font-size:16px;margin:16px 0 8px;font-family:Inter,sans-serif">Available sizes</h3>
-      <div class="sizes">${(p.sizes || []).map(s => `<span class="size-pill">${esc(s)}</span>`).join("")}</div>
-      <div style="margin-top:22px;display:flex;justify-content:flex-end"><button class="btn accent" data-interest="${esc(p.id)}">I'm interested</button></div>`;
+      <div class="pd">
+        <div class="pd-media">
+          <div class="gallery">${(p.images || []).map(u => `<img src="${safeImg(u)}" alt="${esc(p.name)}">`).join("")}</div>
+        </div>
+        <div class="pd-info">
+          <div class="kicker">${esc(p.type)} · ${esc(p.style)}</div>
+          <h2 class="pd-title">${esc(p.name)}</h2>
+          <div class="price pd-price">${money(p.price)}</div>
+          <p class="pd-desc">${esc(p.description || "")}</p>
+          <h3 class="pd-h">Available sizes</h3>
+          <div class="sizes">${(p.sizes || []).map((s, i) => `<span class="size-pill" style="animation-delay:${i * 60}ms">${esc(s)}</span>`).join("")}</div>
+          <div class="pd-cta"><button class="btn accent" data-interest="${esc(p.id)}">I'm interested</button></div>
+        </div>
+      </div>`;
     $("dlgProduct").showModal();
   }
 
