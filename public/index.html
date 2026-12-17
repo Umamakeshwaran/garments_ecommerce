@@ -185,6 +185,8 @@ tbody tr:hover{background:#faf6ef}
     <div class="logo">Thread<span>line</span></div>
     <nav class="tabs" aria-label="Main">
       <button class="tab on" data-view="shop">Shop</button>
+      <a class="tab" href="/contact">Contact</a>
+      <a class="tab" href="/contact#franchise">Franchise</a>
       <button class="tab" data-view="admin">Admin</button>
     </nav>
   </div>
@@ -284,6 +286,7 @@ tbody tr:hover{background:#faf6ef}
             <div class="tabs" role="tablist">
               <button class="tab on" data-sub="products">Garments</button>
               <button class="tab" data-sub="enquiries">Enquiries</button>
+              <button class="tab" data-sub="leads">Contact &amp; franchise</button>
               <button class="tab hidden" data-sub="users" id="usersTab">Users</button>
             </div>
             <button class="btn ghost sm" id="signOut">Sign out</button>
@@ -326,6 +329,25 @@ tbody tr:hover{background:#faf6ef}
           <div class="table-wrap"><table>
             <thead><tr><th>Received</th><th>Name</th><th>Phone</th><th>Garment</th><th>Status</th></tr></thead>
             <tbody id="eRows"></tbody>
+          </table></div>
+        </div>
+
+        <div id="subLeads" class="hidden">
+          <div class="toolbar">
+            <div class="row-actions">
+              <label class="meta" for="lKind">Type:</label>
+              <select class="input sel" id="lKind">
+                <option value="">All</option><option value="contact">Contact us</option><option value="franchise">Franchise</option>
+              </select>
+              <label class="meta" for="lStatus">Status:</label>
+              <select class="input sel" id="lStatus">
+                <option value="">All</option><option>New</option><option>Contacted</option><option>Closed</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Received</th><th>Type</th><th>Name</th><th>Phone / email</th><th>Details</th><th>Status</th></tr></thead>
+            <tbody id="lRows"></tbody>
           </table></div>
         </div>
 
@@ -471,7 +493,7 @@ tbody tr:hover{background:#faf6ef}
   }
 
   /* ---------- state ---------- */
-  const S = { user: null, setupRequired: false, products: [], enquiries: [], users: [], filters: { q: "", type: "", style: "", size: "", max: 0 }, current: null, editing: null, images: [], confirmFn: null, pwUser: null, sub: "products", poll: null };
+  const S = { user: null, setupRequired: false, products: [], enquiries: [], leads: [], users: [], filters: { q: "", type: "", style: "", size: "", max: 0 }, current: null, editing: null, images: [], confirmFn: null, pwUser: null, sub: "products", poll: null };
   const can = min => !!S.user && ROLE_RANK[S.user.role] >= ROLE_RANK[min];
 
   /* ---------- boot ---------- */
@@ -511,6 +533,7 @@ tbody tr:hover{background:#faf6ef}
       if (can("staff")) {
         const d = await api("admin/enquiries");
         S.enquiries = d.enquiries;
+        S.leads = (await api("admin/leads")).leads;
         await loadProducts();
       }
       if (can("super_admin")) {
@@ -658,6 +681,7 @@ tbody tr:hover{background:#faf6ef}
       </tr>`).join("") || `<tr><td colspan="6" class="meta" style="padding:26px">No garments yet.</td></tr>`;
 
     renderEnquiries();
+    renderLeads();
     renderUsers();
   }
 
@@ -666,6 +690,7 @@ tbody tr:hover{background:#faf6ef}
     document.querySelectorAll("[data-sub]").forEach(b => b.classList.toggle("on", b.dataset.sub === v));
     $("subProducts").classList.toggle("hidden", v !== "products");
     $("subEnquiries").classList.toggle("hidden", v !== "enquiries");
+    $("subLeads").classList.toggle("hidden", v !== "leads");
     $("subUsers").classList.toggle("hidden", v !== "users");
   }
 
@@ -680,6 +705,26 @@ tbody tr:hover{background:#faf6ef}
         <td>${esc(e.productName)}${e.size ? ` <span class="chip">Size ${esc(e.size)}</span>` : ""}</td>
         <td><select class="input sel" data-status="${esc(e.id)}" aria-label="Status for ${esc(e.name)}">${["New", "Contacted", "Closed"].map(s => `<option ${s === e.status ? "selected" : ""}>${s}</option>`).join("")}</select></td>
       </tr>`).join("") || `<tr><td colspan="5" class="meta" style="padding:26px">No enquiries yet.</td></tr>`;
+  }
+
+  const KIND_LABEL = { contact: "Contact us", franchise: "Franchise" };
+  function renderLeads() {
+    const k = $("lKind").value, st = $("lStatus").value;
+    const rows = S.leads.filter(l => (!k || l.kind === k) && (!st || l.status === st));
+    $("lRows").innerHTML = rows.map(l => {
+      const details = l.kind === "franchise"
+        ? `<b>${esc(l.city)}</b> · ${esc(l.investment)}<br><span class="meta">${esc(l.experience)}</span>`
+        : `<b>${esc(l.subject)}</b><br><span class="meta">${esc(l.message)}</span>`;
+      const extra = l.message && l.kind === "franchise" ? `<br><span class="meta">Note: ${esc(l.message)}</span>` : "";
+      return `<tr>
+        <td>${esc(fmtDate(l.createdAt))}</td>
+        <td><span class="chip ${l.kind === "franchise" ? "pill-ok" : ""}">${esc(KIND_LABEL[l.kind] || l.kind)}</span></td>
+        <td><b>${esc(l.name)}</b></td>
+        <td>${esc(l.phone)}${l.email ? `<br><span class="meta">${esc(l.email)}</span>` : ""}</td>
+        <td>${details}${extra}</td>
+        <td><select class="input sel" data-lstatus="${esc(l.id)}" aria-label="Status for ${esc(l.name)}">${["New", "Contacted", "Closed"].map(x => `<option ${x === l.status ? "selected" : ""}>${x}</option>`).join("")}</select></td>
+      </tr>`;
+    }).join("") || `<tr><td colspan="6" class="meta" style="padding:26px">No contact or franchise enquiries yet.</td></tr>`;
   }
 
   function renderUsers() {
@@ -919,6 +964,17 @@ tbody tr:hover{background:#faf6ef}
     });
 
     $("eStatus").addEventListener("change", renderEnquiries);
+    $("lKind").addEventListener("change", renderLeads);
+    $("lStatus").addEventListener("change", renderLeads);
+    $("lRows").addEventListener("change", async e => {
+      const sel = e.target.closest("select[data-lstatus]"); if (!sel) return;
+      try {
+        await api("admin/leads/" + sel.dataset.lstatus, { method: "PATCH", body: { status: sel.value } });
+        toast("Status updated");
+        const row = S.leads.find(x => x.id === sel.dataset.lstatus); if (row) row.status = sel.value;
+        renderAdmin();
+      } catch (err) { toast(err.message); }
+    });
     $("eRows").addEventListener("change", async e => {
       const sel = e.target.closest("select[data-status]"); if (!sel) return;
       try {

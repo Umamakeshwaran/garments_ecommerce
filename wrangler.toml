@@ -7,7 +7,8 @@ compatibility_date = "2026-01-01"
 directory = "./public"
 binding = "ASSETS"
 run_worker_first = ["/api/*"]
-# /admin (no #) is served by the same page.
+# /contact serves public/contact.html; /admin serves the console.
+html_handling = "auto-trailing-slash"
 not_found_handling = "single-page-application"
 
 # D1 database (garments-db). API reads it as env.DB.

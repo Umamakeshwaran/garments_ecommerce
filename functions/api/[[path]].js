@@ -56,6 +56,7 @@ async function route(req, env, rawPath) {
   const [a, b] = segs;
   if (a === "products" && !b && m === "GET") return listPublicProducts(env);
   if (a === "enquiries" && !b && m === "POST") return createEnquiry(req, env);
+  if (a === "leads" && !b && m === "POST") return createLead(req, env);
   if (a === "auth") return authRoute(req, env, b, m);
   if (a === "admin") return adminRoute(req, env, segs.slice(1), m);
   return json({ error: "Not found." }, 404);
@@ -174,6 +175,59 @@ async function createEnquiry(req, env) {
   return json({ ok: true }, 201);
 }
 
+const LEAD_KINDS = ["contact", "franchise"];
+const CONTACT_SUBJECTS = ["General", "Garment enquiry", "Sizing help", "Order or delivery", "Other"];
+const FRANCHISE_BUDGETS = ["Under ₹10 lakh", "₹10–25 lakh", "₹25–50 lakh", "Above ₹50 lakh"];
+const NAME_RE = /^[\p{L}][\p{L}\s.'-]*$/u;
+
+// Contact-us and franchise enquiries share one table, told apart by `kind`.
+async function createLead(req, env) {
+  const b = await readJson(req);
+  if (!b) return json({ error: "Invalid request." }, 400);
+  if (!LEAD_KINDS.includes(b.kind)) return json({ error: "Choose a valid enquiry type." }, 400);
+  const name = String(b.name || "").trim();
+  if (name.length < 2 || name.length > 60 || !NAME_RE.test(name)) return json({ error: "Please enter a valid name." }, 400);
+  const phone = normalizePhone(String(b.phone || ""));
+  if (!phone) return json({ error: "Enter a valid 10-digit mobile number, optionally with +91." }, 400);
+  const email = String(b.email || "").trim().slice(0, 120);
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: "Enter a valid email address or leave it blank." }, 400);
+  if (b.consent !== true) return json({ error: "Please agree to the privacy notice." }, 400);
+  const message = String(b.message || "").trim().slice(0, 1000);
+
+  let subject = "", city = "", investment = "", experience = "";
+  if (b.kind === "contact") {
+    subject = String(b.subject || "");
+    if (!CONTACT_SUBJECTS.includes(subject)) return json({ error: "Choose a topic from the list." }, 400);
+    if (message.length < 5) return json({ error: "Please tell us how we can help (at least a few words)." }, 400);
+  } else {
+    city = String(b.city || "").trim();
+    if (city.length < 2 || city.length > 80) return json({ error: "Enter the city or area you want to open in." }, 400);
+    investment = String(b.investment || "");
+    if (!FRANCHISE_BUDGETS.includes(investment)) return json({ error: "Choose an investment range from the list." }, 400);
+    experience = String(b.experience || "").trim().slice(0, 600);
+    if (experience.length < 10) return json({ error: "Tell us a little about your business background (at least a sentence)." }, 400);
+  }
+
+  // Same spam guard as garment enquiries: at most 5 per phone number per hour.
+  const recent = await env.DB.prepare("SELECT COUNT(*) AS n FROM contact_leads WHERE phone = ? AND created_at > ?")
+    .bind(phone, new Date(Date.now() - 3600e3).toISOString()).first();
+  if (recent.n >= 5) return json({ error: "Too many messages from this number in the last hour. Please call the store." }, 429);
+
+  const now = nowIso();
+  await env.DB.prepare(
+    `INSERT INTO contact_leads (id, kind, name, phone, email, subject, city, investment, experience, message, status, consent_at, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'New', ?, ?)`
+  ).bind("lead_" + newId(), b.kind, name, phone, email, subject, city, investment, experience, message, now, now).run();
+  return json({ ok: true }, 201);
+}
+
+function mapLead(r) {
+  return {
+    id: r.id, kind: r.kind, name: r.name, phone: r.phone, email: r.email, subject: r.subject, city: r.city,
+    investment: r.investment, experience: r.experience, message: r.message, status: r.status, createdAt: r.created_at
+  };
+}
+
 /* ---------- admin ---------- */
 
 async function adminRoute(req, env, segs, m) {
@@ -205,6 +259,22 @@ async function adminRoute(req, env, segs, m) {
       const b = await readJson(req);
       if (!b || !STATUSES.includes(b.status)) return json({ error: "Choose a valid status." }, 400);
       const r = await env.DB.prepare("UPDATE enquiries SET status = ? WHERE id = ?").bind(b.status, id).run();
+      if (!r.meta || r.meta.changes === 0) return json({ error: "That enquiry no longer exists." }, 404);
+      return json({ ok: true });
+    }
+  }
+
+  if (res === "leads") {
+    if (!id && m === "GET") {
+      await need(req, env, "staff");
+      const r = await env.DB.prepare("SELECT * FROM contact_leads ORDER BY created_at DESC LIMIT 1000").all();
+      return json({ leads: r.results.map(mapLead) });
+    }
+    if (id && m === "PATCH") {
+      await need(req, env, "staff");
+      const b = await readJson(req);
+      if (!b || !STATUSES.includes(b.status)) return json({ error: "Choose a valid status." }, 400);
+      const r = await env.DB.prepare("UPDATE contact_leads SET status = ? WHERE id = ?").bind(b.status, id).run();
       if (!r.meta || r.meta.changes === 0) return json({ error: "That enquiry no longer exists." }, 404);
       return json({ ok: true });
     }

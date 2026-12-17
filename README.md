@@ -3,6 +3,7 @@
 Storefront and admin console for a garments business.
 
 - **Shop** (`/`): filterable catalogue with an "I'm interested" enquiry form and privacy notice.
+- **Contact** (`/contact`): a contact-us form and a franchise enquiry form. Both are saved to the `contact_leads` table and appear under the admin console's "Contact & franchise" tab. Update the phone, email and address on `public/contact.html` before going live.
 - **Admin** (`/admin`): sign-in with email or username and password. Roles:
   - **Super admin**: everything, including managing users and resetting passwords.
   - **Admin**: add, edit and remove garments, and load or clear sample data.

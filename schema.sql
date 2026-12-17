@@ -32,6 +32,25 @@ CREATE INDEX IF NOT EXISTS idx_enquiries_created ON enquiries (created_at);
 CREATE INDEX IF NOT EXISTS idx_enquiries_status ON enquiries (status);
 CREATE INDEX IF NOT EXISTS idx_enquiries_phone ON enquiries (phone, created_at);
 
+-- Contact-us and franchise enquiries from the /contact page.
+CREATE TABLE IF NOT EXISTS contact_leads (
+  id TEXT PRIMARY KEY,
+  kind TEXT NOT NULL CHECK (kind IN ('contact', 'franchise')),
+  name TEXT NOT NULL,
+  phone TEXT NOT NULL,
+  email TEXT NOT NULL DEFAULT '',
+  subject TEXT NOT NULL DEFAULT '',
+  city TEXT NOT NULL DEFAULT '',
+  investment TEXT NOT NULL DEFAULT '',
+  experience TEXT NOT NULL DEFAULT '',
+  message TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'New' CHECK (status IN ('New', 'Contacted', 'Closed')),
+  consent_at TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_leads_created ON contact_leads (created_at);
+CREATE INDEX IF NOT EXISTS idx_leads_phone ON contact_leads (phone, created_at);
+
 CREATE TABLE IF NOT EXISTS users (
   id TEXT PRIMARY KEY,
   email TEXT NOT NULL UNIQUE,
