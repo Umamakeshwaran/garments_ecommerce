@@ -3,7 +3,7 @@
 Storefront and admin console for a garments business.
 
 - **Shop** (`/`): filterable catalogue with an "I'm interested" enquiry form and privacy notice.
-- **Admin** (`/#admin`): sign-in with email or username and password. Roles:
+- **Admin** (`/admin`): sign-in with email or username and password. Roles:
   - **Super admin**: everything, including managing users and resetting passwords.
   - **Admin**: add, edit and remove garments, and load or clear sample data.
   - **Staff**: view enquiries and update their status. Can view garments, but not change them.
@@ -29,7 +29,7 @@ Stack: a Cloudflare Worker with static assets (`public/`) and the API, plus a D1
 2. **Bindings.** `wrangler.toml` already binds `garments-db` as `DB` and serves `public/` as static assets, so nothing needs adding by hand. If the dashboard shows the binding as missing after the first deploy, add a D1 binding with variable name `DB` and database `garments-db` under Settings > Bindings.
 3. **Add the setup key.** Settings > Variables and Secrets > Add > name `SETUP_KEY`, type Secret, value: a long random string you keep safe. Redeploy afterwards.
 4. **Deploy.** Each push to `main` redeploys automatically.
-5. **Create the first super admin.** Open `/#admin`. The "First-time setup" form appears because there are no users yet. Enter your name, email, optional username, a password of at least 10 characters, and the `SETUP_KEY`. This works only once. After that, sign in with email or username.
+5. **Create the first super admin.** Open `/admin`. The "First-time setup" form appears because there are no users yet. Enter your name, email, optional username, a password of at least 10 characters, and the `SETUP_KEY`. This works only once. After that, sign in with email or username.
 6. **Add admins and staff.** As super admin, open the Users tab and add each person with a temporary password. Share the password securely, and use Reset password in the Users tab if needed.
 
 Until step 3 is set, the setup form refuses to create an account, so nobody can claim the super admin role by accident.

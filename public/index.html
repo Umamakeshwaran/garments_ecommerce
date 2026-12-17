@@ -625,7 +625,7 @@ tbody tr:hover{background:#faf6ef}
 
   /* ---------- admin: auth ---------- */
   function renderAdmin() {
-    const onAdmin = location.hash === "#admin";
+    const onAdmin = isAdminPath();
     $("admin").classList.toggle("hidden", !onAdmin);
     if (!onAdmin) return;
     const signedIn = !!S.user;
@@ -847,8 +847,12 @@ tbody tr:hover{background:#faf6ef}
     const n = $("noticeBox"); n.textContent = msg;
     n.classList.toggle("warn", !!warn); n.classList.remove("hidden");
   }
+  /* ---------- routing ---------- */
+  const isAdminPath = () => /^\/admin\/?$/.test(location.pathname);
+  function goTo(path) { if (location.pathname !== path) history.pushState(null, "", path); route(); }
+
   function route() {
-    const onAdmin = location.hash === "#admin";
+    const onAdmin = isAdminPath();
     document.querySelectorAll(".tab[data-view]").forEach(b => b.classList.toggle("on", b.dataset.view === (onAdmin ? "admin" : "shop")));
     $("shop").classList.toggle("hidden", onAdmin);
     renderAdmin();
@@ -867,8 +871,9 @@ tbody tr:hover{background:#faf6ef}
     $("fsize").addEventListener("change", e => { S.filters.size = e.target.value; renderShop(); });
     $("fprice").addEventListener("input", e => { S.filters.max = Number(e.target.value); $("fpriceVal").textContent = money(e.target.value); renderShop(); });
 
-    document.querySelectorAll(".tab[data-view]").forEach(b => b.addEventListener("click", () => { location.hash = b.dataset.view === "admin" ? "admin" : ""; }));
-    window.addEventListener("hashchange", route);
+    document.querySelectorAll(".tab[data-view]").forEach(b => b.addEventListener("click", () => { goTo(b.dataset.view === "admin" ? "/admin" : "/"); }));
+    window.addEventListener("popstate", route);
+    if (location.hash === "#admin") history.replaceState(null, "", "/admin");
     document.querySelectorAll("[data-sub]").forEach(b => b.addEventListener("click", () => showSub(b.dataset.sub)));
 
     $("grid").addEventListener("click", e => {
